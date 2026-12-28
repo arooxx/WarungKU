@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/pdf_exporter.dart';
+import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
 import '../../data/models/cart_item.dart';
@@ -104,16 +105,12 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
                           if (idx > 0) Divider(height: 20, color: context.outlineCol),
                           Row(
                             children: [
-                              ClipRRect(
+                              ProductImageBox(
+                                product: c.product,
+                                width: 42,
+                                height: 42,
                                 borderRadius: BorderRadius.circular(10),
-                                child: c.product.imageAsset != null
-                                    ? Image.asset(c.product.imageAsset!, width: 42, height: 42, fit: BoxFit.cover)
-                                    : Container(
-                                        width: 42,
-                                        height: 42,
-                                        color: context.inputBg,
-                                        child: Icon(Icons.inventory_2_outlined, size: 20, color: context.textMuted),
-                                      ),
+                                iconSize: 20,
                               ),
                               const SizedBox(width: 10),
                               Expanded(

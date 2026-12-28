@@ -1,7 +1,10 @@
+import 'dart:convert';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
 import '../../data/models/product.dart';
@@ -29,6 +32,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   late String _category;
   late bool _allowRetail;
+  String? _imageBase64;
+  bool _pickingImage = false;
 
   @override
   void initState() {
@@ -46,6 +51,33 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _retailPriceCtrl = TextEditingController(text: p != null ? '${p.retailPrice}' : '');
     _category = p?.category ?? 'Minuman';
     _allowRetail = p?.allowRetail ?? false;
+    _imageBase64 = p?.imageBase64;
+  }
+
+  Future<void> _pickProductImage(ImageSource source) async {
+    if (_pickingImage) return;
+    setState(() => _pickingImage = true);
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        maxWidth: 640,
+        maxHeight: 640,
+        imageQuality: 85,
+      );
+      if (picked != null) {
+        final bytes = await picked.readAsBytes();
+        if (!mounted) return;
+        setState(() => _imageBase64 = base64Encode(bytes));
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal memilih foto produk. Pastikan izin akses gambar tersedia.')),
+      );
+    } finally {
+      if (mounted) setState(() => _pickingImage = false);
+    }
   }
 
   @override
@@ -128,6 +160,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       retailPrice: _num(_retailPriceCtrl, 0),
       retailRemainder: widget.initialProduct?.retailRemainder ?? 0,
       imageAsset: widget.initialProduct?.imageAsset ?? _defaultImageForCategory(_category),
+      imageBase64: _imageBase64,
     );
     store.saveProduct(prod);
     Navigator.pop(context);
@@ -165,6 +198,72 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Informasi Produk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.textMain)),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: context.inputBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: context.outlineCol),
+                ),
+                child: Row(
+                  children: [
+                    ProductImageBox(
+                      imageBase64: _imageBase64,
+                      imageAsset: widget.initialProduct?.imageAsset ?? _defaultImageForCategory(_category),
+                      width: 72,
+                      height: 72,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Foto Produk',
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: context.textMain),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _imageBase64 != null
+                                ? 'Foto kustom dipilih'
+                                : 'Upload foto agar tampil di kasir & inventaris',
+                            style: TextStyle(fontSize: 11.5, color: context.textMuted),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: _pickingImage ? null : () => _pickProductImage(ImageSource.gallery),
+                                icon: const Icon(Icons.photo_library_outlined, size: 16),
+                                label: Text(_imageBase64 != null ? 'Ganti Foto' : 'Pilih Foto'),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 34),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                              if (_imageBase64 != null)
+                                TextButton.icon(
+                                  onPressed: () => setState(() => _imageBase64 = null),
+                                  icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.red),
+                                  label: const Text('Hapus Foto', style: TextStyle(color: AppColors.red, fontSize: 12)),
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(0, 34),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 14),
               TextField(
                 controller: _nameCtrl,
@@ -413,14 +512,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       child: StatusPill(label: 'Bisa Satuan', bgColor: AppColors.amberSoft, textColor: AppColors.amberDark),
                     ),
                   const SizedBox(height: 6),
-                  ClipRRect(
+                  ProductImageBox(
+                    imageBase64: _imageBase64,
+                    imageAsset: widget.initialProduct?.imageAsset ?? _defaultImageForCategory(_category),
+                    width: double.infinity,
+                    height: 110,
+                    fit: BoxFit.cover,
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      widget.initialProduct?.imageAsset ?? _defaultImageForCategory(_category),
-                      width: double.infinity,
-                      height: 110,
-                      fit: BoxFit.cover,
-                    ),
                   ),
                   const SizedBox(height: 10),
                   Text(

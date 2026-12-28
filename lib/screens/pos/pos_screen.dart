@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/models/cart_item.dart';
@@ -867,11 +868,12 @@ class _ProductCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(11),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: product.imageAsset != null
-                        ? Image.asset(product.imageAsset!, fit: BoxFit.cover)
-                        : Center(
-                            child: Icon(Icons.inventory_2_outlined, size: 34, color: context.textMuted),
-                          ),
+                    child: ProductImageBox(
+                      product: product,
+                      fit: BoxFit.cover,
+                      borderRadius: BorderRadius.circular(11),
+                      iconSize: 34,
+                    ),
                   ),
                   if (cartQty > 0)
                     Positioned(

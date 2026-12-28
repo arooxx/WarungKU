@@ -14,6 +14,7 @@ class Product {
   final int retailPrice;
   final int retailRemainder;
   final String? imageAsset;
+  final String? imageBase64;
   final bool isManualItem;
 
   const Product({
@@ -32,6 +33,7 @@ class Product {
     this.retailPrice = 0,
     this.retailRemainder = 0,
     this.imageAsset,
+    this.imageBase64,
     this.isManualItem = false,
   });
 
@@ -70,6 +72,8 @@ class Product {
     int? retailPrice,
     int? retailRemainder,
     String? imageAsset,
+    String? imageBase64,
+    bool clearImageBase64 = false,
     bool? isManualItem,
   }) {
     return Product(
@@ -88,6 +92,7 @@ class Product {
       retailPrice: retailPrice ?? this.retailPrice,
       retailRemainder: retailRemainder ?? this.retailRemainder,
       imageAsset: imageAsset ?? this.imageAsset,
+      imageBase64: clearImageBase64 ? null : (imageBase64 ?? this.imageBase64),
       isManualItem: isManualItem ?? this.isManualItem,
     );
   }
@@ -108,6 +113,7 @@ class Product {
         'retailPrice': retailPrice,
         'retailRemainder': retailRemainder,
         'imageAsset': imageAsset,
+        'imageBase64': imageBase64,
       };
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -126,6 +132,7 @@ class Product {
         retailPrice: (json['retailPrice'] as num?)?.toInt() ?? 0,
         retailRemainder: (json['retailRemainder'] as num?)?.toInt() ?? 0,
         imageAsset: json['imageAsset'] as String?,
+        imageBase64: json['imageBase64'] as String?,
       );
 }
 

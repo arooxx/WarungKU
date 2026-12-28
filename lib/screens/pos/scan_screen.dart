@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../data/models/product.dart';
 import '../inventory/product_form_screen.dart';
@@ -196,11 +197,12 @@ class _ScanScreenState extends State<ScanScreen> {
                     final p = products[i];
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: ClipRRect(
+                      leading: ProductImageBox(
+                        product: p,
+                        width: 40,
+                        height: 40,
                         borderRadius: BorderRadius.circular(8),
-                        child: p.imageAsset != null
-                            ? Image.asset(p.imageAsset!, width: 40, height: 40, fit: BoxFit.cover)
-                            : Container(width: 40, height: 40, color: context.inputBg),
+                        iconSize: 18,
                       ),
                       title: Text(p.name, style: TextStyle(fontWeight: FontWeight.w600, color: context.textMain)),
                       subtitle: Text(
@@ -562,11 +564,12 @@ class _ScanScreenState extends State<ScanScreen> {
                         ),
                         child: Row(
                           children: [
-                            ClipRRect(
+                            ProductImageBox(
+                              product: liveProduct,
+                              width: 52,
+                              height: 52,
                               borderRadius: BorderRadius.circular(10),
-                              child: liveProduct.imageAsset != null
-                                  ? Image.asset(liveProduct.imageAsset!, width: 52, height: 52, fit: BoxFit.cover)
-                                  : Container(width: 52, height: 52, color: context.cardBg),
+                              iconSize: 22,
                             ),
                             const SizedBox(width: 12),
                             Expanded(

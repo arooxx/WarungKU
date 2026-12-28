@@ -5,10 +5,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warungku_pos/core/utils/formatters.dart';
 import 'package:warungku_pos/core/utils/pdf_exporter.dart';
+import 'package:warungku_pos/core/widgets/product_image.dart';
+import 'package:warungku_pos/core/widgets/store_scope.dart';
 import 'package:warungku_pos/data/models/cart_item.dart';
+import 'package:warungku_pos/data/models/product.dart';
 import 'package:warungku_pos/data/models/user_employee.dart';
 import 'package:warungku_pos/data/state/warung_store.dart';
 import 'package:warungku_pos/main.dart';
+import 'package:warungku_pos/screens/inventory/product_form_screen.dart';
 
 void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -285,5 +289,67 @@ void main() {
 
     expect(find.text('Keranjang'), findsOneWidget);
     expect(find.text('Dashboard'), findsOneWidget);
+  });
+
+  test('Product.imageBase64 serializes and persists in WarungStore', () async {
+    const sampleB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    final store = WarungStore();
+
+    const created = Product(
+      id: 'p_foto_test',
+      name: 'Kopi Susu Botol',
+      category: 'Minuman',
+      barcode: '899000111222',
+      hpp: 4000,
+      sellPrice: 6000,
+      unit: 'Botol',
+      stock: 12,
+      imageAsset: 'assets/images/products/aqua1500.jpg',
+      imageBase64: sampleB64,
+    );
+    store.saveProduct(created);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    final reloaded = WarungStore();
+    await reloaded.loadPersisted();
+    final found = reloaded.products.where((p) => p.barcode == '899000111222').firstOrNull;
+    expect(found, isNotNull);
+    expect(found!.imageBase64, sampleB64);
+
+    final cleared = found.copyWith(clearImageBase64: true);
+    expect(cleared.imageBase64, isNull);
+  });
+
+  testWidgets('ProductFormScreen shows Foto Produk upload UI and ProductImageBox renders custom base64 photo', (WidgetTester tester) async {
+    const sampleB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    final store = WarungStore();
+
+    await tester.pumpWidget(
+      StoreScope(
+        store: store,
+        child: const MaterialApp(
+          home: ProductFormScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Foto Produk'), findsOneWidget);
+    expect(find.text('Pilih Foto'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ProductImageBox(
+            imageBase64: sampleB64,
+            width: 72,
+            height: 72,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Image), findsOneWidget);
   });
 }

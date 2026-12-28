@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
 import '../../data/models/product.dart';
@@ -246,16 +247,11 @@ class _InventoryRowCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              ClipRRect(
+              ProductImageBox(
+                product: product,
+                width: 54,
+                height: 54,
                 borderRadius: BorderRadius.circular(12),
-                child: product.imageAsset != null
-                    ? Image.asset(product.imageAsset!, width: 54, height: 54, fit: BoxFit.cover)
-                    : Container(
-                        width: 54,
-                        height: 54,
-                        color: context.inputBg,
-                        child: Icon(Icons.inventory_2_outlined, color: context.textMuted),
-                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
