@@ -1,0 +1,289 @@
+import 'dart:convert';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:warungku_pos/core/utils/formatters.dart';
+import 'package:warungku_pos/core/utils/pdf_exporter.dart';
+import 'package:warungku_pos/data/models/cart_item.dart';
+import 'package:warungku_pos/data/models/user_employee.dart';
+import 'package:warungku_pos/data/state/warung_store.dart';
+import 'package:warungku_pos/main.dart';
+
+void main() {
+  GoogleFonts.config.allowRuntimeFetching = false;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('WarungStore computes cart, HPP, Laba, manual items, and retail/pack stock accurately', () {
+    final store = WarungStore();
+    expect(store.cartItemCount, 6);
+    expect(store.cartTotal, 24500);
+
+    // Manual custom item & manual qty update
+    expect(store.addManualCustomToCart(name: 'Es Batu', unitPrice: 1000, qty: 3), isTrue);
+    expect(store.cartItemCount, 9);
+    expect(store.cartTotal, 27500);
+
+    expect(store.setCartQty('p1_utama', 4), isTrue); // +2 Aqua -> Rp 27.500 + 12.000 = 39.500
+    expect(store.cartTotal, 39500);
+
+    final tx = store.completeCheckout(method: PaymentMethod.cash, cashReceived: 50000);
+    expect(tx.code, '#240065');
+    expect(tx.totalOmzet, 39500);
+    expect(tx.change, 10500);
+    expect(tx.totalLaba, greaterThan(0));
+    expect(store.cartItemCount, 0);
+
+    // Aqua 24 -> 20, Indomie 48 -> 45, Good Day 24 renceng - 1 sachet -> 23 renceng + 9 sachet
+    final aqua = store.products.firstWhere((p) => p.id == 'p1');
+    final indomie = store.products.firstWhere((p) => p.id == 'p2');
+    final goodDay = store.products.firstWhere((p) => p.id == 'p4');
+    expect(aqua.stock, 20);
+    expect(indomie.stock, 45);
+    expect(goodDay.stock, 23);
+    expect(goodDay.retailRemainder, 9);
+    expect(goodDay.totalRetailUnits, 239);
+
+    // Guard against adding more than available stock (Minyak Goreng 1L stock = 3)
+    final minyak = store.products.firstWhere((p) => p.id == 'p3');
+    expect(store.addToCart(minyak, qty: 3), isTrue);
+    expect(store.addToCart(minyak, qty: 1), isFalse);
+  });
+
+  test('WarungStore persists categories, employees, password, avatar, stock history, and store info', () async {
+    final store1 = WarungStore();
+    expect(store1.addCategory('Es Krim'), isTrue);
+    expect(store1.addCategory('es krim'), isFalse);
+    store1.updateStoreInfo(store1.storeInfo.copyWith(name: 'Warung Berkah Jaya'));
+    store1.updateEmployeeStatus('e1', AccountStatus.aktif);
+    store1.addStock(productId: 'p3', qtyAdded: 10, note: 'Restok uji');
+    store1.setCustomColors(primary: const Color(0xFF05A66B));
+    expect(store1.changePassword(oldPassword: 'wrong', newPassword: 'abcd'), isFalse);
+    expect(store1.changePassword(oldPassword: 'warungku123', newPassword: 'baru123'), isTrue);
+    store1.updateAvatarBase64(base64Encode([1, 2, 3, 4]));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    final store2 = WarungStore();
+    await store2.loadPersisted();
+    expect(store2.categories, contains('Es Krim'));
+    expect(store2.storeInfo.name, 'Warung Berkah Jaya');
+    expect(store2.employees.firstWhere((e) => e.id == 'e1').status, AccountStatus.aktif);
+    expect(store2.stockHistory.first.note, 'Restok uji');
+    expect(store2.selectedPresetId, 'custom');
+    expect(store2.primaryColor.toARGB32(), 0xFF05A66B);
+    expect(store2.ownerPassword, 'baru123');
+    expect(store2.currentUserAvatarBase64, isNotNull);
+
+    // Reject / delete employee removes it permanently
+    final beforeCount = store2.employees.length;
+    store2.removeEmployee('e1');
+    expect(store2.employees.length, beforeCount - 1);
+    expect(store2.employees.where((e) => e.id == 'e1'), isEmpty);
+  });
+
+  test('PdfExporter generates valid PDF bytes for all 4 report tabs', () async {
+    final store = WarungStore();
+    for (var tab = 0; tab < 4; tab++) {
+      final bytes = await PdfExporter.buildReportPdf(store: store, tabIndex: tab);
+      expect(bytes.length, greaterThan(500));
+      expect(utf8.decode(bytes.sublist(0, 4)), '%PDF');
+    }
+  });
+
+  test('Formatters format Indonesian Rupiah and initials cleanly', () {
+    expect(Formatters.rupiah(18500), 'Rp 18.500');
+    expect(Formatters.rupiah(4000, signed: true), '+Rp 4.000');
+    expect(Formatters.initials('Uung Suhanan'), 'US');
+    expect(Formatters.initials('A'), 'A');
+    expect(Formatters.initials(''), 'WK');
+  });
+
+  testWidgets('Mobile walkthrough: Scan adds stock to inventory (not cart), Checkout QRIS + Manual qty, & Receipt', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const WarungKuApp());
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.text('Kasir Praktis untuk Warung Indonesia'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Masuk'));
+    await tester.pumpAndSettle();
+
+    // 1. Scan Barcode: existing product adds stock to Manajemen Barang; unknown barcode creates new product with price & stock
+    await tester.tap(find.byIcon(Icons.qr_code_scanner_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Scan Tambah Stok'), findsOneWidget);
+
+    await tester.tap(find.text('Input Kode'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '8990001112223');
+    await tester.tap(find.text('Cari Barang'));
+    await tester.pumpAndSettle();
+
+    // Unknown barcode automatically opens ProductFormScreen with barcode pre-filled
+    expect(find.text('Tambah Barang Baru'), findsOneWidget);
+    expect(find.textContaining('8990001112223'), findsWidgets);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pilih Barang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pilih Barang (Manajemen Stok)'), findsOneWidget);
+
+    await tester.tap(find.text('Minyak Goreng 1L'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tambah Stok Barang'), findsOneWidget);
+    expect(find.text('Stok: 3 → 4 botol'), findsOneWidget);
+
+    await tester.tap(find.text('Tambahkan Stok'));
+    await tester.pumpAndSettle();
+    // Let the confirmation SnackBar dismiss before tapping the bottom cart bar
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    // Cart still has original 6 items (Scan did NOT add to cart)
+    expect(find.text('6 item di keranjang'), findsOneWidget);
+
+    // 2. Checkout QRIS flow -> Receipt
+    await tester.tap(find.text('Bayar →'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keranjang Belanja'), findsOneWidget);
+    expect(find.text('+ Manual'), findsOneWidget);
+
+    // Reduce item
+    await tester.tap(find.byIcon(Icons.remove_rounded).first);
+    await tester.pumpAndSettle();
+
+    // Switch to QRIS
+    await tester.tap(find.text('QRIS'));
+    await tester.pumpAndSettle();
+    expect(find.text('QRIS Dinamis di Layar HP'), findsOneWidget);
+
+    await tester.tap(find.textContaining('Tampilkan QRIS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Menunggu pembayaran masuk...'), findsOneWidget);
+    expect(find.text('Konfirmasi Lunas'), findsOneWidget);
+
+    await tester.tap(find.text('Konfirmasi Lunas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pembayaran Berhasil'), findsOneWidget);
+    expect(find.text('Bagikan'), findsOneWidget);
+
+    await tester.tap(find.text('Transaksi Baru'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp 0'), findsOneWidget);
+  });
+
+  testWidgets('Desktop walkthrough: Dashboard Metode Pembayaran, Laporan Export PDF, Pegawai Detail & Reject Delete, Profile Password', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1024);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const WarungKuApp());
+    await tester.pump(const Duration(milliseconds: 2400));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Masuk'));
+    await tester.pumpAndSettle();
+
+    // Manual cart input button present
+    expect(find.text('+ Manual'), findsOneWidget);
+
+    // Dashboard includes Figma layout: KPI cards, 7-day chart, Metode Pembayaran, Transaksi Terbaru, Stok Kritis
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pendapatan Hari Ini'), findsOneWidget);
+    expect(find.text('Grafik Penjualan 7 Hari'), findsOneWidget);
+    expect(find.text('Metode Pembayaran Hari Ini'), findsOneWidget);
+    expect(find.text('Transaksi Terbaru'), findsOneWidget);
+    expect(find.text('Stok Kritis'), findsOneWidget);
+    expect(find.text('Buka Kasir'), findsOneWidget);
+
+    // Laporan includes Export PDF
+    await tester.tap(find.text('Laporan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Export PDF'), findsOneWidget);
+
+    // Pegawai: Detail & Tolak deletes account
+    await tester.tap(find.text('Pegawai'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rizky Pratama'), findsOneWidget);
+    await tester.tap(find.text('Detail').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Transaksi Ditangani'), findsOneWidget);
+    await tester.tap(find.text('Tutup'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tolak').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Tolak & Hapus Akun?'), findsOneWidget);
+    await tester.tap(find.text('Ya, Hapus'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rizky Pratama'), findsNothing);
+
+    // Profile: Ganti Foto Profil & Ganti Password
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ganti Foto Profil'), findsOneWidget);
+    expect(find.text('Ganti Password'), findsOneWidget);
+
+    // Tema & Warna
+    await tester.tap(find.text('Tema & Warna'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gelap').first);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('RBAC: Kasir login hides Laporan, Pegawai, Info Warung, and Laba; Pending account is blocked', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1024);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const WarungKuApp());
+    await tester.pump(const Duration(milliseconds: 2400));
+    await tester.pumpAndSettle();
+
+    // Pending employee cannot log in yet
+    await tester.enterText(find.byType(TextField).first, 'rizky_kasir');
+    await tester.tap(find.text('Masuk'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('menunggu persetujuan'), findsOneWidget);
+
+    // Active Kasir can log in and sees restricted RBAC UI
+    await tester.tap(find.text('Kasir (Muslim)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Masuk'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dashboard Pegawai (Kasir)'), findsOneWidget);
+    expect(find.textContaining('Laba '), findsNothing);
+    expect(find.text('Laporan'), findsNothing);
+    expect(find.text('Pegawai'), findsNothing);
+    expect(find.text('Info Warung'), findsNothing);
+  });
+
+  testWidgets('WarungKuApp renders Desktop layout cleanly on compact Safari window (840x620)', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(840, 620);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const WarungKuApp());
+    await tester.pump(const Duration(milliseconds: 2400));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Masuk'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Keranjang'), findsOneWidget);
+    expect(find.text('Dashboard'), findsOneWidget);
+  });
+}
