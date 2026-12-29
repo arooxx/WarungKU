@@ -89,6 +89,7 @@ class DashboardScreen extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,13 +281,15 @@ class DashboardScreen extends StatelessWidget {
 
         // Middle Row: 7-Day Bar Chart (Left) + Payment Method Donut Chart (Right)
         if (isWide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 7, child: weeklyChartCard),
-              const SizedBox(width: 14),
-              Expanded(flex: 4, child: paymentChartCard),
-            ],
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 7, child: weeklyChartCard),
+                const SizedBox(width: 14),
+                Expanded(flex: 4, child: paymentChartCard),
+              ],
+            ),
           )
         else ...[
           weeklyChartCard,
@@ -566,6 +569,7 @@ class _PaymentMethodChartCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               'Metode Pembayaran Hari Ini',
