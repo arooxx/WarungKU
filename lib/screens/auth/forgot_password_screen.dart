@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/store_scope.dart';
+import '../../core/widgets/warung_widgets.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   final VoidCallback onBackLogin;
@@ -12,8 +13,8 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  final _userCtrl = TextEditingController(text: 'uung');
-  final _waCtrl = TextEditingController(text: '0812-3456-7890');
+  final _userCtrl = TextEditingController();
+  final _waCtrl = TextEditingController();
   bool _sent = false;
 
   @override
@@ -46,15 +47,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     child: Image.asset('assets/images/brand/logo-warungku-icon-512.png', width: 48, height: 48),
                   ),
                   const SizedBox(height: 10),
-                  RichText(
-                    text: TextSpan(
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                      children: [
-                        TextSpan(text: 'Warung', style: TextStyle(color: context.textMain)),
-                        const TextSpan(text: 'KU', style: TextStyle(color: AppColors.brandGreen)),
-                      ],
-                    ),
-                  ),
+                  const WarungWordmark(fontSize: 24),
                   const SizedBox(height: 4),
                   Text('Pemulihan akun ${store.storeInfo.name}', style: TextStyle(fontSize: 12.5, color: context.textMuted)),
                   const SizedBox(height: 18),
@@ -82,11 +75,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         const SizedBox(height: 16),
                         Text('Username Akun', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.textMain)),
                         const SizedBox(height: 6),
-                        TextField(controller: _userCtrl),
+                        TextField(
+                          controller: _userCtrl,
+                          decoration: const InputDecoration(hintText: 'Masukkan username akun'),
+                        ),
                         const SizedBox(height: 12),
                         Text('No. WhatsApp Terdaftar', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.textMain)),
                         const SizedBox(height: 6),
-                        TextField(controller: _waCtrl, keyboardType: TextInputType.phone),
+                        TextField(
+                          controller: _waCtrl,
+                          keyboardType: TextInputType.phone,
+                          decoration: const InputDecoration(hintText: 'mis. 0812-xxxx-xxxx'),
+                        ),
                         const SizedBox(height: 14),
                         Container(
                           padding: const EdgeInsets.all(11),

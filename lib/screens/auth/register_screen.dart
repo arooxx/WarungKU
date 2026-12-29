@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
+import '../../core/widgets/warung_widgets.dart';
 import '../../data/models/user_employee.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -23,10 +24,10 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   bool _isOwnerTab = true;
-  final _nameCtrl = TextEditingController(text: 'Uung Suhanan');
-  final _storeCtrl = TextEditingController(text: 'Warung Berkah');
-  final _userCtrl = TextEditingController(text: 'uung');
-  final _passCtrl = TextEditingController(text: '123456');
+  final _nameCtrl = TextEditingController();
+  final _storeCtrl = TextEditingController();
+  final _userCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
 
   @override
   void dispose() {
@@ -40,13 +41,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _switchTab(bool owner) {
     setState(() {
       _isOwnerTab = owner;
-      if (owner) {
-        _nameCtrl.text = 'Uung Suhanan';
-        _userCtrl.text = 'uung';
-      } else {
-        _nameCtrl.text = 'Rizky Pratama';
-        _userCtrl.text = 'rizky_kasir';
-      }
     });
   }
 
@@ -134,15 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         children: [
                           Image.asset('assets/images/brand/logo-warungku-icon-512.png', width: 34, height: 34),
                           const SizedBox(width: 8),
-                          RichText(
-                            text: TextSpan(
-                              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                              children: [
-                                TextSpan(text: 'Warung', style: TextStyle(color: context.textMain)),
-                                const TextSpan(text: 'KU', style: TextStyle(color: AppColors.brandGreen)),
-                              ],
-                            ),
-                          ),
+                          const WarungWordmark(fontSize: 22),
                         ],
                       ),
                     ),
@@ -188,21 +174,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 16),
                     Text('Nama Lengkap', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.textMain)),
                     const SizedBox(height: 6),
-                    TextField(controller: _nameCtrl),
+                    TextField(
+                      controller: _nameCtrl,
+                      decoration: const InputDecoration(hintText: 'Masukkan nama lengkap'),
+                    ),
                     if (_isOwnerTab) ...[
                       const SizedBox(height: 12),
                       Text('Nama Warung', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.textMain)),
                       const SizedBox(height: 6),
-                      TextField(controller: _storeCtrl),
+                      TextField(
+                        controller: _storeCtrl,
+                        decoration: const InputDecoration(hintText: 'Masukkan nama warung'),
+                      ),
                     ],
                     const SizedBox(height: 12),
                     Text('Username', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.textMain)),
                     const SizedBox(height: 6),
-                    TextField(controller: _userCtrl),
+                    TextField(
+                      controller: _userCtrl,
+                      decoration: const InputDecoration(hintText: 'Masukkan username'),
+                    ),
                     const SizedBox(height: 12),
                     Text('Password', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.textMain)),
                     const SizedBox(height: 6),
-                    TextField(controller: _passCtrl, obscureText: true),
+                    TextField(
+                      controller: _passCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(hintText: 'Minimal 4 karakter'),
+                    ),
                     const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.all(12),

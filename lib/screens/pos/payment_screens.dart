@@ -19,7 +19,7 @@ class MobileCheckoutScreen extends StatefulWidget {
 }
 
 class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
-  final _cashCtrl = TextEditingController(text: '30000');
+  final _cashCtrl = TextEditingController();
 
   @override
   void dispose() {
@@ -264,7 +264,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
                           controller: _cashCtrl,
                           keyboardType: TextInputType.number,
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(prefixText: 'Rp '),
+                          decoration: const InputDecoration(prefixText: 'Rp ', hintText: 'Masukkan nominal'),
                         ),
                         const SizedBox(height: 10),
                         Row(

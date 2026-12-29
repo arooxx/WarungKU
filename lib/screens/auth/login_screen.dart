@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
+import '../../core/widgets/warung_widgets.dart';
 import '../../data/models/user_employee.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -22,8 +23,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _userCtrl = TextEditingController(text: 'uung');
-  final _passCtrl = TextEditingController(text: 'warungku123');
+  final _userCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
   bool _obscure = true;
   bool _rememberMe = true;
   UserRole _quickRole = UserRole.pemilik;
@@ -93,15 +94,24 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    final isKasir = cleanUser.contains('muslim') ||
+    final isKasir = cleanUser == 'muslim' ||
         cleanUser.contains('kasir') ||
         _quickRole == UserRole.pegawai;
 
     if (isKasir) {
+      if (pass != 'warungku123' && pass != store.ownerPassword) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Password kasir tidak sesuai'),
+            backgroundColor: AppColors.red,
+          ),
+        );
+        return;
+      }
       store.loginAs(
         role: UserRole.pegawai,
-        name: raw == 'uung' ? 'Muslim' : raw,
-        username: cleanUser == 'uung' ? 'muslim' : cleanUser,
+        name: cleanUser == 'muslim' ? 'Muslim' : raw,
+        username: cleanUser,
       );
     } else {
       if (pass != store.ownerPassword) {
@@ -177,22 +187,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               Expanded(
                                 child: _RoleChip(
-                                  label: 'Pemilik (Uung)',
+                                  label: 'Pemilik',
                                   selected: _quickRole == UserRole.pemilik,
-                                  onTap: () => setState(() {
-                                    _quickRole = UserRole.pemilik;
-                                    _userCtrl.text = 'uung';
-                                  }),
+                                  onTap: () => setState(() => _quickRole = UserRole.pemilik),
                                 ),
                               ),
                               Expanded(
                                 child: _RoleChip(
-                                  label: 'Kasir (Muslim)',
+                                  label: 'Kasir',
                                   selected: _quickRole == UserRole.pegawai,
-                                  onTap: () => setState(() {
-                                    _quickRole = UserRole.pegawai;
-                                    _userCtrl.text = 'muslim';
-                                  }),
+                                  onTap: () => setState(() => _quickRole = UserRole.pegawai),
                                 ),
                               ),
                             ],
@@ -331,15 +335,7 @@ class _BrandHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        RichText(
-          text: TextSpan(
-            style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, letterSpacing: -0.5),
-            children: [
-              TextSpan(text: 'Warung', style: TextStyle(color: context.textMain)),
-              const TextSpan(text: 'KU', style: TextStyle(color: AppColors.brandGreen)),
-            ],
-          ),
-        ),
+        const WarungWordmark(fontSize: 25),
         const SizedBox(height: 4),
         Text(
           'Masuk ke kasir & kelola $storeName',

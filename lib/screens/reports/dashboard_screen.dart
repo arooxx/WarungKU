@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/apk_installer.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
@@ -181,8 +182,9 @@ class DashboardScreen extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.all(isWide ? 24 : 16),
       children: [
-        // Top Header: Title + Subtitle + "+ Buka Kasir" button
+        // Top Header: Title + Subtitle + "Install APK" + "+ Buka Kasir"
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
@@ -200,17 +202,26 @@ class DashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
-            if (onOpenCashier != null)
-              ElevatedButton.icon(
-                onPressed: onOpenCashier,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(0, 42),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-                ),
-                icon: const FigmaIcon(FigmaIcons.add, size: 18),
-                label: const Text('Buka Kasir'),
-              ),
+            const SizedBox(width: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.end,
+              children: [
+                const _InstallApkButton(),
+                if (onOpenCashier != null)
+                  ElevatedButton.icon(
+                    onPressed: onOpenCashier,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                    ),
+                    icon: const FigmaIcon(FigmaIcons.add, size: 18),
+                    label: const Text('Buka Kasir'),
+                  ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -360,6 +371,8 @@ class _MobileKasirDashboard extends StatelessWidget {
                 ],
               ),
             ),
+            const _InstallApkButton(compact: true),
+            const SizedBox(width: 8),
             UserAvatar(
               name: store.currentUserName,
               avatarBase64: store.currentUserAvatarBase64,
@@ -410,6 +423,40 @@ class _MobileKasirDashboard extends StatelessWidget {
           onViewAll: onOpenTransactions,
         ),
       ],
+    );
+  }
+}
+
+class _InstallApkButton extends StatelessWidget {
+  final bool compact;
+  const _InstallApkButton({this.compact = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: () async {
+        final started = await triggerApkInstallDownload();
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              started
+                  ? 'Mengunduh WarungKU-POS.apk — buka file APK setelah selesai untuk install di Android.'
+                  : 'Aplikasi Android terpasang. File APK web tersedia di $kWarungKuApkDownloadUrl',
+            ),
+          ),
+        );
+      },
+      style: OutlinedButton.styleFrom(
+        minimumSize: Size(0, compact ? 36 : 42),
+        padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 13, vertical: compact ? 7 : 10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+      ),
+      icon: FigmaIcon(FigmaIcons.download, size: compact ? 15 : 17),
+      label: Text(
+        'Install APK',
+        style: TextStyle(fontSize: compact ? 12 : 13),
+      ),
     );
   }
 }

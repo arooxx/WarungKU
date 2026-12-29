@@ -22,8 +22,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('WarungStore computes cart, HPP, Laba, manual items, and retail/pack stock accurately', () {
+  test('WarungStore starts with empty cart and computes cart, HPP, Laba, manual items, and retail/pack stock accurately', () {
     final store = WarungStore();
+    expect(store.cartItemCount, 0);
+    expect(store.cartTotal, 0);
+
+    final aqua = store.products.firstWhere((p) => p.id == 'p1');
+    final indomie = store.products.firstWhere((p) => p.id == 'p2');
+    final goodDay = store.products.firstWhere((p) => p.id == 'p4');
+    expect(store.addToCart(aqua, qty: 2), isTrue);
+    expect(store.addToCart(indomie, qty: 3), isTrue);
+    expect(store.addToCart(goodDay, isRetail: true, qty: 1), isTrue);
     expect(store.cartItemCount, 6);
     expect(store.cartTotal, 24500);
 
@@ -43,14 +52,14 @@ void main() {
     expect(store.cartItemCount, 0);
 
     // Aqua 24 -> 20, Indomie 48 -> 45, Good Day 24 renceng - 1 sachet -> 23 renceng + 9 sachet
-    final aqua = store.products.firstWhere((p) => p.id == 'p1');
-    final indomie = store.products.firstWhere((p) => p.id == 'p2');
-    final goodDay = store.products.firstWhere((p) => p.id == 'p4');
-    expect(aqua.stock, 20);
-    expect(indomie.stock, 45);
-    expect(goodDay.stock, 23);
-    expect(goodDay.retailRemainder, 9);
-    expect(goodDay.totalRetailUnits, 239);
+    final aquaAfter = store.products.firstWhere((p) => p.id == 'p1');
+    final indomieAfter = store.products.firstWhere((p) => p.id == 'p2');
+    final goodDayAfter = store.products.firstWhere((p) => p.id == 'p4');
+    expect(aquaAfter.stock, 20);
+    expect(indomieAfter.stock, 45);
+    expect(goodDayAfter.stock, 23);
+    expect(goodDayAfter.retailRemainder, 9);
+    expect(goodDayAfter.totalRetailUnits, 239);
 
     // Guard against adding more than available stock (Minyak Goreng 1L stock = 3)
     final minyak = store.products.firstWhere((p) => p.id == 'p3');
@@ -118,8 +127,27 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.pumpAndSettle();
 
+    // Login fields start empty so user fills manually
+    final loginFields = find.byType(TextField);
+    expect((tester.widget<TextField>(loginFields.at(0))).controller?.text, '');
+    expect((tester.widget<TextField>(loginFields.at(1))).controller?.text, '');
+    await tester.enterText(loginFields.at(0), 'uung');
+    await tester.enterText(loginFields.at(1), 'warungku123');
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
+
+    // Cart starts empty on Kasir screen
+    expect(find.text('Keranjang kosong · Ketuk produk'), findsOneWidget);
+
+    // Add 3 items manually by tapping products before Scan test (Aqua x1, Indomie x2)
+    await tester.tap(find.text('Aqua Botol 1.5L'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Indomie Goreng'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Indomie Goreng'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('3 item di keranjang'), findsOneWidget);
 
     // 1. Scan Barcode: existing product adds stock to Manajemen Barang; unknown barcode creates new product with price & stock
     await tester.tap(find.byWidgetPredicate((w) => w is FigmaIcon && w.icon == FigmaIcons.scan));
@@ -153,8 +181,8 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
-    // Cart still has original 6 items (Scan did NOT add to cart)
-    expect(find.text('6 item di keranjang'), findsOneWidget);
+    // Cart still has the 3 tapped items (Scan did NOT add to cart)
+    expect(find.text('3 item di keranjang'), findsOneWidget);
 
     // 2. Checkout QRIS flow -> Receipt
     await tester.tap(find.text('Bayar →'));
@@ -195,13 +223,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2400));
     await tester.pumpAndSettle();
 
+    await tester.enterText(find.byType(TextField).at(0), 'uung');
+    await tester.enterText(find.byType(TextField).at(1), 'warungku123');
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 
     // Manual cart input button present
     expect(find.text('+ Manual'), findsOneWidget);
 
-    // Dashboard includes Figma layout: KPI cards, 7-day chart, Metode Pembayaran, Transaksi Terbaru, Stok Kritis
+    // Dashboard includes Figma layout: KPI cards, 7-day chart, Metode Pembayaran, Transaksi Terbaru, Stok Kritis, Install APK
     await tester.tap(find.text('Dashboard'));
     await tester.pumpAndSettle();
     expect(find.text('Pendapatan Hari Ini'), findsOneWidget);
@@ -209,6 +239,7 @@ void main() {
     expect(find.text('Metode Pembayaran Hari Ini'), findsOneWidget);
     expect(find.text('Transaksi Terbaru'), findsOneWidget);
     expect(find.text('Stok Kritis'), findsOneWidget);
+    expect(find.text('Install APK'), findsOneWidget);
     expect(find.text('Buka Kasir'), findsOneWidget);
 
     // Laporan includes Export PDF
@@ -256,13 +287,16 @@ void main() {
     await tester.pumpAndSettle();
 
     // Pending employee cannot log in yet
-    await tester.enterText(find.byType(TextField).first, 'rizky_kasir');
+    await tester.enterText(find.byType(TextField).at(0), 'rizky_kasir');
+    await tester.enterText(find.byType(TextField).at(1), 'warungku123');
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
     expect(find.textContaining('menunggu persetujuan'), findsOneWidget);
 
     // Active Kasir can log in and sees restricted RBAC UI
-    await tester.tap(find.text('Kasir (Muslim)'));
+    await tester.tap(find.text('Kasir'));
+    await tester.enterText(find.byType(TextField).at(0), 'muslim');
+    await tester.enterText(find.byType(TextField).at(1), 'warungku123');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
@@ -285,6 +319,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2400));
     await tester.pumpAndSettle();
 
+    await tester.enterText(find.byType(TextField).at(0), 'uung');
+    await tester.enterText(find.byType(TextField).at(1), 'warungku123');
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 

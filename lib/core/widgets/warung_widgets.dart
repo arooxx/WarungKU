@@ -4,6 +4,41 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'figma_icon.dart';
 
+/// Displays the official Figma Design System "WarungKU" wordmark.
+class WarungWordmark extends StatelessWidget {
+  final double fontSize;
+  const WarungWordmark({super.key, this.fontSize = 22});
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Text.rich(
+      TextSpan(
+        style: TextStyle(
+          fontSize: fontSize,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.6,
+          height: 1.0,
+        ),
+        children: [
+          TextSpan(text: 'Warung', style: TextStyle(color: context.textMain)),
+          const TextSpan(text: 'KU', style: TextStyle(color: AppColors.brandGreen)),
+        ],
+      ),
+      maxLines: 1,
+    );
+
+    if (context.isDark) return fallback;
+
+    return Image.asset(
+      'assets/images/brand/logo-warungku-wordmark-hd.png',
+      height: fontSize * 1.04,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, _, _) => fallback,
+    );
+  }
+}
+
 class WarungBrandMark extends StatelessWidget {
   final double iconSize;
   final double wordmarkWidth;
@@ -42,20 +77,7 @@ class WarungBrandMark extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: RichText(
-                    maxLines: 1,
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontSize: iconSize * 0.54,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                      ),
-                      children: [
-                        TextSpan(text: 'Warung', style: TextStyle(color: context.textMain)),
-                        const TextSpan(text: 'KU', style: TextStyle(color: AppColors.brandGreen)),
-                      ],
-                    ),
-                  ),
+                  child: WarungWordmark(fontSize: iconSize * 0.56),
                 ),
                 if (subtitle != null)
                   Text(

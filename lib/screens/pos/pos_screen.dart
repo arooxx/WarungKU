@@ -31,7 +31,7 @@ class PosScreen extends StatefulWidget {
 
 class _PosScreenState extends State<PosScreen> {
   final _searchCtrl = TextEditingController();
-  final _cashCtrl = TextEditingController(text: '30000');
+  final _cashCtrl = TextEditingController();
 
   @override
   void dispose() {
@@ -251,6 +251,7 @@ class _PosScreenState extends State<PosScreen> {
   }
 
   void _openScan() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ScanScreen()),
     );
@@ -294,6 +295,7 @@ class _PosScreenState extends State<PosScreen> {
 
   void _openMobileCheckout(WarungStore store) {
     if (store.cartItems.isEmpty) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const MobileCheckoutScreen()),
     );
@@ -1170,6 +1172,7 @@ class _DesktopCartPanel extends StatelessWidget {
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
                           labelText: 'Uang Diterima (Rp)',
+                          hintText: 'Masukkan nominal',
                           prefixText: 'Rp ',
                           contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         ),

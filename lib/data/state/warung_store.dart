@@ -369,10 +369,8 @@ class WarungStore extends ChangeNotifier {
       ),
     ];
 
-    // Seed initial cart matching prototype (Rp 24.500 -> 6 item)
-    _cart['p1_utama'] = CartItem(product: _products[0], isRetail: false, quantity: 2);
-    _cart['p2_utama'] = CartItem(product: _products[1], isRetail: false, quantity: 3);
-    _cart['p4_ecer'] = CartItem(product: _products[3], isRetail: true, quantity: 1);
+    // Keranjang awal dikosongkan agar kasir menginput barang secara manual
+    _cart.clear();
 
     final now = DateTime.now();
     _transactions = [
