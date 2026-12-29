@@ -8,7 +8,7 @@ Aplikasi kasir (*Point of Sale*), pencatatan harga modal (HPP) & laba bersih, ma
 | 1 | **Muhamad Nur Awaludin** | 20240810073 | `@arooxx` | Ketua, Penghubung Mitra (Warung Berkah) & Manajemen Admin |
 | 2 | **Denis Saputra** | 20240810044 | `@DenisSaputra-arch` | Perancang UI/UX, Tema Warna, Aset Visual HD & Autentikasi |
 | 3 | **Pasha Naya Pratama** | 20240810099 | `@pashapratama` | Pengembang Modul Kasir POS, Scan Kamera, QRIS & Struk |
-| 4 | **Muhammad Rafly Azzaky** | 20240810084 | `@rafliazzaky` | Pengembang Data, Inventaris HPP/Laba, Laporan PDF & Pengujian |
+| 4 | **Muhammad Rafli Azzaky** | 20240810084 | `@rafliazzaky` | Pengembang Data, Inventaris HPP/Laba, Laporan PDF & Pengujian |
 
 ## Fitur Utama
 - **Splash & Autentikasi Multi-Peran**: Pemilik Warung (akses penuh HPP, laba, laporan, pegawai) & Pegawai/Kasir (kasir & riwayat shift), Daftar Pemilik/Pegawai (`Menunggu Persetujuan`), `Lupa Password`, serta **Ganti Foto Profil & Ganti Password**.
