@@ -298,11 +298,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'WarungKU POS · Aplikasi Kasir UMKM Indonesia',
-                    style: TextStyle(fontSize: 12, color: context.textMuted),
-                  ),
                 ],
               ),
             ),

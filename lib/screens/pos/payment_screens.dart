@@ -523,7 +523,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
             ),
             child: Column(
               children: [
-                SignatureStatusBadge(isSuccess: false, color: context.primaryColor, size: 70),
+                SignatureStatusBadge(isSuccess: true, showTrack: true, color: context.primaryColor, size: 68),
                 const SizedBox(height: 12),
                 Text(
                   'Menunggu pembayaran masuk...',

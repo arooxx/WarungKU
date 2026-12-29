@@ -133,6 +133,7 @@ void main() {
     expect((tester.widget<TextField>(loginFields.at(1))).controller?.text, '');
     await tester.enterText(loginFields.at(0), 'uung');
     await tester.enterText(loginFields.at(1), 'warungku123');
+    expect(find.text('WarungKU POS · Aplikasi Kasir UMKM Indonesia'), findsNothing);
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 
