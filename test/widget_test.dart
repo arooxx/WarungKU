@@ -113,7 +113,7 @@ void main() {
 
     await tester.pumpWidget(const WarungKuApp());
     await tester.pump(const Duration(milliseconds: 1000));
-    expect(find.text('Kasir Praktis untuk Warung Indonesia'), findsOneWidget);
+    expect(find.text('Aplikasi Kasir & Manajemen Stok UMKM'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.pumpAndSettle();
@@ -352,5 +352,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('SplashScreen follows Figma 3 stages (Blue Ikon -> Memuat -> Siap) on Desktop & Mobile', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1024);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const WarungKuApp());
+    expect(find.text('Aplikasi Kasir & Manajemen Stok UMKM'), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump();
+    expect(find.text('Aplikasi Kasir & Manajemen Stok UMKM'), findsOneWidget);
+    expect(find.text('Memuat data Warung Berkah...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump();
+    expect(find.text('Siap digunakan'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk'), findsOneWidget);
   });
 }

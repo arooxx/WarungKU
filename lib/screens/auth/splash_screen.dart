@@ -12,7 +12,7 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  int _stage = 0; // 0: Ikon (Biru di Mobile, Putih di Desktop), 1: Memuat, 2: Siap
+  int _stage = 0; // 0: Splash 1 (Biru Ikon), 1: Splash 2 (Memuat), 2: Splash 3 (Siap)
   Timer? _t1;
   Timer? _t2;
   Timer? _t3;
@@ -20,13 +20,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _t1 = Timer(const Duration(milliseconds: 850), () {
+    _t1 = Timer(const Duration(milliseconds: 750), () {
       if (mounted) setState(() => _stage = 1);
     });
     _t2 = Timer(const Duration(milliseconds: 1550), () {
       if (mounted) setState(() => _stage = 2);
     });
-    _t3 = Timer(const Duration(milliseconds: 2150), () {
+    _t3 = Timer(const Duration(milliseconds: 2250), () {
       if (mounted) widget.onFinished();
     });
   }
@@ -42,30 +42,38 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 720;
-    final isBlueStage = !isWide && _stage == 0;
-    final progress = _stage == 0 ? 0.25 : (_stage == 1 ? 0.65 : 1.0);
-    final statusLabel = _stage == 1 ? 'Memuat data Warung Berkah...' : 'Siap digunakan';
+    final isBlueStage = _stage == 0;
+    final progress = _stage == 0 ? 0.0 : (_stage == 1 ? 0.62 : 1.0);
+    final isReady = _stage >= 2;
+    final statusLabel = isReady ? 'Siap digunakan' : 'Memuat data Warung Berkah...';
 
-    final bgColor = isBlueStage ? context.primaryColor : Colors.white;
+    final primary = context.primaryColor;
+    final bgColor = isBlueStage ? primary : Colors.white;
     final ringColor = isBlueStage
-        ? Colors.white.withValues(alpha: 0.12)
-        : context.primaryColor.withValues(alpha: 0.05);
+        ? Colors.white.withValues(alpha: 0.14)
+        : primary.withValues(alpha: 0.09);
+
+    final outerRing = isWide ? 560.0 : 340.0;
+    final innerRing = isWide ? 410.0 : 250.0;
+    final cardSize = isWide ? 124.0 : 104.0;
+    final iconSize = isWide ? 72.0 : 62.0;
 
     return Scaffold(
       body: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
+        duration: const Duration(milliseconds: 320),
         color: bgColor,
         child: Stack(
           children: [
+            // Double concentric thin rings — top right & bottom left (Figma Splash 1-3)
             Positioned(
-              top: -130,
-              right: -130,
-              child: _DecorRing(size: 360, color: ringColor),
+              top: -outerRing * 0.42,
+              right: -outerRing * 0.36,
+              child: _ConcentricRings(outerSize: outerRing, innerSize: innerRing, color: ringColor),
             ),
             Positioned(
-              bottom: -150,
-              left: -150,
-              child: _DecorRing(size: 380, color: ringColor),
+              bottom: -outerRing * 0.42,
+              left: -outerRing * 0.38,
+              child: _ConcentricRings(outerSize: outerRing, innerSize: innerRing, color: ringColor),
             ),
             Center(
               child: GestureDetector(
@@ -74,83 +82,90 @@ class _SplashScreenState extends State<SplashScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      padding: EdgeInsets.all(isBlueStage ? 18 : 14),
+                      duration: const Duration(milliseconds: 280),
+                      width: cardSize,
+                      height: cardSize,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(isBlueStage ? 28 : 24),
+                        borderRadius: BorderRadius.circular(isWide ? 28 : 26),
                         border: isBlueStage ? null : Border.all(color: AppColors.outlineLight),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isBlueStage ? 0.12 : 0.05),
+                            color: isBlueStage
+                                ? Colors.black.withValues(alpha: 0.14)
+                                : AppColors.navy.withValues(alpha: 0.05),
                             blurRadius: 24,
                             offset: const Offset(0, 8),
                           ),
                         ],
                       ),
+                      alignment: Alignment.center,
                       child: Image.asset(
                         'assets/images/brand/logo-warungku-icon-512.png',
-                        width: isBlueStage ? 72 : 66,
-                        height: isBlueStage ? 72 : 66,
+                        width: iconSize,
+                        height: iconSize,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.medium,
                       ),
                     ),
                     if (!isBlueStage) ...[
-                      const SizedBox(height: 18),
-                      RichText(
-                        text: const TextSpan(
-                          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6),
-                          children: [
-                            TextSpan(text: 'Warung', style: TextStyle(color: AppColors.navy)),
-                            TextSpan(text: 'KU', style: TextStyle(color: AppColors.brandGreen)),
-                          ],
+                      SizedBox(height: isWide ? 22 : 20),
+                      Image.asset(
+                        'assets/images/brand/logo-warungku-wordmark-hd.png',
+                        height: isWide ? 31 : 28,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.medium,
+                        errorBuilder: (_, _, _) => RichText(
+                          text: const TextSpan(
+                            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6),
+                            children: [
+                              TextSpan(text: 'Warung', style: TextStyle(color: AppColors.navy)),
+                              TextSpan(text: 'KU', style: TextStyle(color: AppColors.brandGreen)),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
-                        isWide ? 'Aplikasi Kasir & Manajemen Stok UMKM' : 'Kasir Praktis untuk Warung Indonesia',
-                        style: const TextStyle(fontSize: 13.5, color: AppColors.muted, fontWeight: FontWeight.w500),
+                        'Aplikasi Kasir & Manajemen Stok UMKM',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: isWide ? 14 : 13,
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                      if (_stage >= 1) ...[
-                        const SizedBox(height: 28),
-                        SizedBox(
-                          width: 210,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(99),
-                            child: TweenAnimationBuilder<double>(
-                              tween: Tween<double>(begin: 0.25, end: progress),
-                              duration: const Duration(milliseconds: 420),
-                              builder: (_, val, _) => LinearProgressIndicator(
-                                value: val,
-                                minHeight: 6,
-                                backgroundColor: AppColors.subtleLight,
-                                valueColor: AlwaysStoppedAnimation<Color>(context.primaryColor),
-                              ),
+                      const SizedBox(height: 22),
+                      SizedBox(
+                        width: isWide ? 240 : 216,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0.18, end: progress),
+                            duration: const Duration(milliseconds: 420),
+                            builder: (_, val, _) => LinearProgressIndicator(
+                              value: val,
+                              minHeight: 7,
+                              backgroundColor: AppColors.subtleLight,
+                              valueColor: AlwaysStoppedAnimation<Color>(primary),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          statusLabel,
-                          style: const TextStyle(fontSize: 12.5, color: AppColors.muted, fontWeight: FontWeight.w500),
+                      ),
+                      const SizedBox(height: 11),
+                      Text(
+                        statusLabel,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isReady ? primary : AppColors.muted,
+                          fontWeight: isReady ? FontWeight.w600 : FontWeight.w500,
                         ),
-                      ],
+                      ),
                     ],
                   ],
                 ),
               ),
             ),
-            if (!isBlueStage)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 24,
-                child: Center(
-                  child: Text(
-                    isWide ? 'WarungKU POS · Versi Desktop' : 'WarungKU POS · Versi Mobile',
-                    style: const TextStyle(fontSize: 11.5, color: AppColors.mutedLight, fontWeight: FontWeight.w500),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
@@ -158,19 +173,42 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
-class _DecorRing extends StatelessWidget {
-  final double size;
+class _ConcentricRings extends StatelessWidget {
+  final double outerSize;
+  final double innerSize;
   final Color color;
-  const _DecorRing({required this.size, required this.color});
+
+  const _ConcentricRings({
+    required this.outerSize,
+    required this.innerSize,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: 22),
+    return SizedBox(
+      width: outerSize,
+      height: outerSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: outerSize,
+            height: outerSize,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 1.5),
+            ),
+          ),
+          Container(
+            width: innerSize,
+            height: innerSize,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 1.5),
+            ),
+          ),
+        ],
       ),
     );
   }
