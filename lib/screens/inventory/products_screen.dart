@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
@@ -44,7 +45,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const ScanScreen()),
           ),
-          icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+          icon: const FigmaIcon(FigmaIcons.scan, size: 18),
           label: const Text('Scan Stok'),
         ),
         const SizedBox(width: 8),
@@ -52,7 +53,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const StockInScreen()),
           ),
-          icon: const Icon(Icons.add_box_outlined, size: 18),
+          icon: const FigmaIcon(FigmaIcons.addBox, size: 18),
           label: const Text('+ Stok'),
         ),
         const SizedBox(width: 8),
@@ -60,7 +61,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const ProductFormScreen()),
           ),
-          icon: const Icon(Icons.add_rounded, size: 18),
+          icon: const FigmaIcon(FigmaIcons.add, size: 18),
           label: const Text('Tambah Barang'),
         ),
       ],
@@ -116,7 +117,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 onChanged: (v) => setState(() => _query = v),
                 decoration: const InputDecoration(
                   hintText: 'Cari nama barang atau barcode...',
-                  prefixIcon: Icon(Icons.search_rounded, size: 19),
+                  prefixIcon: Center(widthFactor: 1, child: FigmaIcon(FigmaIcons.search, size: 18)),
                 ),
               ),
               const SizedBox(height: 10),
@@ -155,7 +156,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.inventory_2_outlined, size: 46, color: context.textMuted),
+                        FigmaIcon(FigmaIcons.barang, size: 46, color: context.textMuted),
                         const SizedBox(height: 10),
                         Text(
                           'Tidak ada barang yang sesuai',

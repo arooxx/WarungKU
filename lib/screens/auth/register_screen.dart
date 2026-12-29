@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../data/models/user_employee.dart';
 
@@ -212,8 +213,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       child: Row(
                         children: [
-                          Icon(
-                            _isOwnerTab ? Icons.verified_user_outlined : Icons.info_outline_rounded,
+                          FigmaIcon(
+                            _isOwnerTab ? FigmaIcons.shieldCheck : FigmaIcons.info,
                             size: 18,
                             color: _isOwnerTab ? AppColors.cobalt : AppColors.amberDark,
                           ),

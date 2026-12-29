@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
@@ -238,7 +239,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                             children: [
                               OutlinedButton.icon(
                                 onPressed: _pickingImage ? null : () => _pickProductImage(ImageSource.gallery),
-                                icon: const Icon(Icons.photo_library_outlined, size: 16),
+                                icon: const FigmaIcon(FigmaIcons.galeri, size: 16),
                                 label: Text(_imageBase64 != null ? 'Ganti Foto' : 'Pilih Foto'),
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size(0, 34),
@@ -249,7 +250,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                               if (_imageBase64 != null)
                                 TextButton.icon(
                                   onPressed: () => setState(() => _imageBase64 = null),
-                                  icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.red),
+                                  icon: const FigmaIcon(FigmaIcons.delete, size: 16, color: AppColors.red),
                                   label: const Text('Hapus Foto', style: TextStyle(color: AppColors.red, fontSize: 12)),
                                   style: TextButton.styleFrom(
                                     minimumSize: const Size(0, 34),
@@ -539,7 +540,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       CircleAvatar(
                         radius: 14,
                         backgroundColor: context.primaryColor.withValues(alpha: 0.12),
-                        child: Icon(Icons.add_rounded, size: 17, color: context.primaryColor),
+                        child: FigmaIcon(FigmaIcons.add, size: 16, color: context.primaryColor),
                       ),
                     ],
                   ),
@@ -572,7 +573,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.qr_code_2_rounded, color: AppColors.cobalt, size: 20),
+                    const FigmaIcon(FigmaIcons.qris, color: AppColors.cobalt, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(

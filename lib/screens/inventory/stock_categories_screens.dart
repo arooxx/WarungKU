@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
 import '../../data/models/product.dart';
@@ -58,7 +59,7 @@ class _StockInScreenState extends State<StockInScreen> {
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const ScanScreen()),
             ),
-            icon: const Icon(Icons.qr_code_scanner_rounded),
+            icon: const FigmaIcon(FigmaIcons.scan, size: 20),
             tooltip: 'Scan Barcode Tambah Stok',
           ),
         ],
@@ -122,7 +123,7 @@ class _StockInScreenState extends State<StockInScreen> {
                             SnackBar(content: Text('+$qty ${selected.unit} ${selected.name} ditambahkan!')),
                           );
                         },
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const FigmaIcon(FigmaIcons.add, size: 18),
                   label: const Text('Tambahkan Stok'),
                 ),
               ],
@@ -239,7 +240,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             ),
             child: Row(
               children: [
-                Icon(Icons.category_outlined, color: context.primaryColor),
+                FigmaIcon(FigmaIcons.kategori, size: 20, color: context.primaryColor),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -278,7 +279,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     );
                     ctrl.dispose();
                   },
-                  icon: const Icon(Icons.edit_outlined, size: 19),
+                  icon: const FigmaIcon(FigmaIcons.edit, size: 18),
                 ),
                 if (count == 0 && store.categories.length > 1)
                   IconButton(
@@ -288,7 +289,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         SnackBar(content: Text('Kategori $cat dihapus')),
                       );
                     },
-                    icon: const Icon(Icons.delete_outline_rounded, size: 19, color: AppColors.red),
+                    icon: const FigmaIcon(FigmaIcons.delete, size: 18, color: AppColors.red),
                   ),
               ],
             ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/user_avatar.dart';
@@ -117,7 +118,7 @@ class _PosScreenState extends State<PosScreen> {
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(ctx),
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const FigmaIcon(FigmaIcons.close, size: 20),
                         ),
                       ],
                     ),
@@ -186,7 +187,7 @@ class _PosScreenState extends State<PosScreen> {
                         ),
                         const Spacer(),
                         _StepButton(
-                          icon: Icons.remove_rounded,
+                          icon: FigmaIcons.remove,
                           filled: false,
                           onTap: () => setModalState(() => qty = qty > 1 ? qty - 1 : 1),
                         ),
@@ -199,7 +200,7 @@ class _PosScreenState extends State<PosScreen> {
                           ),
                         ),
                         _StepButton(
-                          icon: Icons.add_rounded,
+                          icon: FigmaIcons.add,
                           filled: true,
                           onTap: () => setModalState(() {
                             if (qty < maxQty) qty++;
@@ -298,22 +299,22 @@ class _PosScreenState extends State<PosScreen> {
     );
   }
 
-  IconData _categoryIcon(String cat) {
+  FigmaIconData _categoryIcon(String cat) {
     switch (cat.toLowerCase()) {
       case 'semua':
-        return Icons.grid_view_rounded;
+        return FigmaIcons.menu;
       case 'minuman':
-        return Icons.local_drink_outlined;
+        return FigmaIcons.drink;
       case 'makanan':
-        return Icons.ramen_dining_outlined;
+        return FigmaIcons.food;
       case 'sembako':
-        return Icons.shopping_bag_outlined;
+        return FigmaIcons.shoppingBag;
       case 'obat':
-        return Icons.medical_services_outlined;
+        return FigmaIcons.medical;
       case 'rokok':
-        return Icons.inventory_2_outlined;
+        return FigmaIcons.barang;
       default:
-        return Icons.category_outlined;
+        return FigmaIcons.kategori;
     }
   }
 
@@ -342,8 +343,8 @@ class _PosScreenState extends State<PosScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              store.isOffline ? Icons.cloud_off_rounded : Icons.cloud_done_rounded,
+            FigmaIcon(
+              store.isOffline ? FigmaIcons.offline : FigmaIcons.cloudDone,
               size: 15,
               color: store.isOffline ? AppColors.amberDark : AppColors.greenDark,
             ),
@@ -372,7 +373,7 @@ class _PosScreenState extends State<PosScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.offline_bolt_rounded, size: 18, color: AppColors.amberDark),
+          const FigmaIcon(FigmaIcons.offline, size: 18, color: AppColors.amberDark),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -432,7 +433,7 @@ class _PosScreenState extends State<PosScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.storefront_outlined, size: 15, color: context.primaryColor),
+                        FigmaIcon(FigmaIcons.warung, size: 15, color: context.primaryColor),
                         const SizedBox(width: 5),
                         Text(store.storeInfo.name, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: context.textMain)),
                       ],
@@ -454,14 +455,14 @@ class _PosScreenState extends State<PosScreen> {
                                 onChanged: store.setSearchQuery,
                                 decoration: InputDecoration(
                                   hintText: 'Cari nama barang atau scan barcode...',
-                                  prefixIcon: const Icon(Icons.search_rounded, size: 19),
+                                  prefixIcon: const Center(widthFactor: 1, child: FigmaIcon(FigmaIcons.search, size: 18)),
                                   suffixIcon: store.searchQuery.isNotEmpty
                                       ? IconButton(
                                           onPressed: () {
                                             _searchCtrl.clear();
                                             store.setSearchQuery('');
                                           },
-                                          icon: const Icon(Icons.close_rounded, size: 17),
+                                          icon: const FigmaIcon(FigmaIcons.close, size: 17),
                                         )
                                       : null,
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -494,7 +495,7 @@ class _PosScreenState extends State<PosScreen> {
                                   minimumSize: const Size(40, 40),
                                   shape: const CircleBorder(),
                                 ),
-                                child: const Icon(Icons.qr_code_scanner_rounded, size: 19),
+                                child: const Center(child: FigmaIcon(FigmaIcons.scan, size: 19, color: Colors.white)),
                               ),
                             ),
                           ),
@@ -512,7 +513,7 @@ class _PosScreenState extends State<PosScreen> {
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
-                  icon: const Icon(Icons.dashboard_outlined, size: 17),
+                  icon: const FigmaIcon(FigmaIcons.dashboard, size: 17),
                   label: const Text('Dashboard', style: TextStyle(fontSize: 13)),
                 ),
                 if (width >= 900) ...[
@@ -561,14 +562,14 @@ class _PosScreenState extends State<PosScreen> {
                         onChanged: store.setSearchQuery,
                         decoration: InputDecoration(
                           hintText: 'Cari nama barang atau scan barcode...',
-                          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                          prefixIcon: const Center(widthFactor: 1, child: FigmaIcon(FigmaIcons.search, size: 19)),
                           suffixIcon: store.searchQuery.isNotEmpty
                               ? IconButton(
                                   onPressed: () {
                                     _searchCtrl.clear();
                                     store.setSearchQuery('');
                                   },
-                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  icon: const FigmaIcon(FigmaIcons.close, size: 18),
                                 )
                               : null,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -585,7 +586,7 @@ class _PosScreenState extends State<PosScreen> {
                           padding: EdgeInsets.zero,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Icon(Icons.qr_code_scanner_rounded, size: 21),
+                        child: const Center(child: FigmaIcon(FigmaIcons.scan, size: 21, color: Colors.white)),
                       ),
                     ),
                   ],
@@ -764,7 +765,7 @@ class _PosScreenState extends State<PosScreen> {
                 child: store.cartItems.isEmpty
                     ? Row(
                         children: [
-                          Icon(Icons.shopping_cart_outlined, size: 20, color: context.textMuted),
+                          FigmaIcon(FigmaIcons.shoppingCart, size: 20, color: context.textMuted),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -953,7 +954,7 @@ class _ProductCard extends StatelessWidget {
                     color: context.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Icon(Icons.add_rounded, size: 18, color: context.primaryColor),
+                  child: Center(child: FigmaIcon(FigmaIcons.add, size: 18, color: context.primaryColor)),
                 ),
               ],
             ),
@@ -1018,7 +1019,7 @@ class _DesktopCartPanel extends StatelessWidget {
                   tooltip: 'Kosongkan Keranjang',
                   padding: const EdgeInsets.all(6),
                   constraints: const BoxConstraints(),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.red),
+                  icon: const FigmaIcon(FigmaIcons.delete, size: 18, color: AppColors.red),
                 ),
             ],
           ),
@@ -1030,7 +1031,7 @@ class _DesktopCartPanel extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.shopping_bag_outlined, size: 40, color: context.textMuted),
+                      FigmaIcon(FigmaIcons.shoppingBag, size: 40, color: context.textMuted),
                       const SizedBox(height: 8),
                       Text('Keranjang masih kosong', style: TextStyle(fontWeight: FontWeight.w700, color: context.textMain)),
                       const SizedBox(height: 4),
@@ -1063,7 +1064,7 @@ class _DesktopCartPanel extends StatelessWidget {
                             ),
                           ),
                           _MiniQtyBtn(
-                            icon: item.quantity == 1 ? Icons.delete_outline_rounded : Icons.remove,
+                            icon: item.quantity == 1 ? FigmaIcons.delete : FigmaIcons.remove,
                             danger: item.quantity == 1,
                             onTap: () => store.updateCartQty(item.key, -1),
                           ),
@@ -1085,7 +1086,7 @@ class _DesktopCartPanel extends StatelessWidget {
                             ),
                           ),
                           _MiniQtyBtn(
-                            icon: Icons.add,
+                            icon: FigmaIcons.add,
                             onTap: () {
                               final ok = store.updateCartQty(item.key, 1);
                               if (!ok) {
@@ -1145,7 +1146,7 @@ class _DesktopCartPanel extends StatelessWidget {
                         Expanded(
                           child: _MethodToggle(
                             label: 'Cash',
-                            icon: Icons.payments_outlined,
+                            icon: FigmaIcons.cash,
                             selected: store.checkoutMethod == PaymentMethod.cash,
                             onTap: () => store.setCheckoutMethod(PaymentMethod.cash),
                           ),
@@ -1154,7 +1155,7 @@ class _DesktopCartPanel extends StatelessWidget {
                         Expanded(
                           child: _MethodToggle(
                             label: 'QRIS',
-                            icon: Icons.qr_code_2_rounded,
+                            icon: FigmaIcons.qris,
                             selected: store.checkoutMethod == PaymentMethod.qris && !store.isOffline,
                             disabled: store.isOffline,
                             onTap: store.isOffline ? null : () => store.setCheckoutMethod(PaymentMethod.qris),
@@ -1219,7 +1220,7 @@ class _DesktopCartPanel extends StatelessWidget {
                     const SizedBox(height: 10),
                     ElevatedButton.icon(
                       onPressed: (items.isEmpty || isUnderpaid) ? null : onPay,
-                      icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                      icon: const FigmaIcon(FigmaIcons.checkCircle, size: 18),
                       label: Text('Bayar · ${Formatters.rupiah(total)}'),
                     ),
                   ],
@@ -1270,7 +1271,7 @@ class _EmptySearchCard extends StatelessWidget {
                   color: context.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Icon(Icons.search_off_rounded, size: 32, color: context.primaryColor),
+                child: Center(child: FigmaIcon(FigmaIcons.searchOff, size: 32, color: context.primaryColor)),
               ),
               const SizedBox(height: 16),
               Text(
@@ -1289,7 +1290,7 @@ class _EmptySearchCard extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: onAddNew,
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const FigmaIcon(FigmaIcons.add, size: 18),
                   label: const Text('Tambah Barang Baru'),
                 ),
               ),
@@ -1362,7 +1363,7 @@ class _UnitOptionCard extends StatelessWidget {
 }
 
 class _StepButton extends StatelessWidget {
-  final IconData icon;
+  final FigmaIconData icon;
   final bool filled;
   final VoidCallback onTap;
   const _StepButton({required this.icon, required this.filled, required this.onTap});
@@ -1380,14 +1381,14 @@ class _StepButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(9),
           border: filled ? null : Border.all(color: context.outlineCol),
         ),
-        child: Icon(icon, size: 18, color: filled ? Colors.white : context.textMain),
+        child: Center(child: FigmaIcon(icon, size: 18, color: filled ? Colors.white : context.textMain)),
       ),
     );
   }
 }
 
 class _MiniQtyBtn extends StatelessWidget {
-  final IconData icon;
+  final FigmaIconData icon;
   final VoidCallback onTap;
   final bool danger;
   const _MiniQtyBtn({required this.icon, required this.onTap, this.danger = false});
@@ -1405,7 +1406,7 @@ class _MiniQtyBtn extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: danger ? AppColors.redBorder : context.outlineCol),
         ),
-        child: Icon(icon, size: 14, color: danger ? AppColors.red : context.textMain),
+        child: Center(child: FigmaIcon(icon, size: 14, color: danger ? AppColors.red : context.textMain)),
       ),
     );
   }
@@ -1413,7 +1414,7 @@ class _MiniQtyBtn extends StatelessWidget {
 
 class _MethodToggle extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final FigmaIconData icon;
   final bool selected;
   final bool disabled;
   final VoidCallback? onTap;
@@ -1441,7 +1442,7 @@ class _MethodToggle extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 16, color: selected ? Colors.white : (disabled ? context.textMuted : context.textMain)),
+            FigmaIcon(icon, size: 16, color: selected ? Colors.white : (disabled ? context.textMuted : context.textMain)),
             const SizedBox(width: 6),
             Text(
               label,
@@ -1460,7 +1461,7 @@ class _MethodToggle extends StatelessWidget {
 
 class _DesktopCategoryCard extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final FigmaIconData icon;
   final bool selected;
   final VoidCallback onTap;
 
@@ -1488,7 +1489,7 @@ class _DesktopCategoryCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            FigmaIcon(
               icon,
               size: 20,
               color: selected ? Colors.white : context.textMuted,

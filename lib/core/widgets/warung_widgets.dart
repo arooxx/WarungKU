@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import 'figma_icon.dart';
 
 class WarungBrandMark extends StatelessWidget {
   final double iconSize;
@@ -119,8 +120,8 @@ class SignatureStatusBadge extends StatelessWidget {
                 ),
               ],
             ),
-            child: Icon(
-              isSuccess ? Icons.check_rounded : Icons.schedule_rounded,
+            child: FigmaIcon(
+              isSuccess ? FigmaIcons.sigCheck : FigmaIcons.sigClock,
               color: Colors.white,
               size: size * 0.42,
             ),

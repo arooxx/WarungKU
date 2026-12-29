@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warungku_pos/core/utils/formatters.dart';
 import 'package:warungku_pos/core/utils/pdf_exporter.dart';
+import 'package:warungku_pos/core/widgets/figma_icon.dart';
 import 'package:warungku_pos/core/widgets/product_image.dart';
 import 'package:warungku_pos/core/widgets/store_scope.dart';
 import 'package:warungku_pos/data/models/cart_item.dart';
@@ -121,7 +122,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. Scan Barcode: existing product adds stock to Manajemen Barang; unknown barcode creates new product with price & stock
-    await tester.tap(find.byIcon(Icons.qr_code_scanner_rounded));
+    await tester.tap(find.byWidgetPredicate((w) => w is FigmaIcon && w.icon == FigmaIcons.scan));
     await tester.pumpAndSettle();
     expect(find.text('Scan Tambah Stok'), findsOneWidget);
 
@@ -162,7 +163,7 @@ void main() {
     expect(find.text('+ Manual'), findsOneWidget);
 
     // Reduce item
-    await tester.tap(find.byIcon(Icons.remove_rounded).first);
+    await tester.tap(find.byWidgetPredicate((w) => w is FigmaIcon && w.icon == FigmaIcons.remove).first);
     await tester.pumpAndSettle();
 
     // Switch to QRIS

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../inventory/product_form_screen.dart';
@@ -170,8 +171,8 @@ class _MainShellState extends State<MainShell> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              store.isOffline ? Icons.cloud_off_rounded : Icons.storefront_outlined,
+                            FigmaIcon(
+                              store.isOffline ? FigmaIcons.offline : FigmaIcons.warung,
                               size: 15,
                               color: store.isOffline ? AppColors.amberDark : context.primaryColor,
                             ),
@@ -198,7 +199,7 @@ class _MainShellState extends State<MainShell> {
                 surfaceTintColor: Colors.transparent,
                 leading: mobileIdx == 4 && _route != 'menu'
                     ? IconButton(
-                        icon: const Icon(Icons.arrow_back_rounded),
+                        icon: const FigmaIcon(FigmaIcons.arrowBack, size: 20),
                         onPressed: () => _go('menu'),
                       )
                     : null,
@@ -230,11 +231,11 @@ class _MainShellState extends State<MainShell> {
             _go(routes[idx]);
           },
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.point_of_sale_outlined), selectedIcon: Icon(Icons.point_of_sale_rounded), label: 'Kasir'),
-            NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Dashboard'),
-            NavigationDestination(icon: Icon(Icons.inventory_2_outlined), selectedIcon: Icon(Icons.inventory_2_rounded), label: 'Barang'),
-            NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long_rounded), label: 'Penjualan'),
-            NavigationDestination(icon: Icon(Icons.menu_rounded), label: 'Menu'),
+            NavigationDestination(icon: FigmaIcon(FigmaIcons.kasir, size: 20), selectedIcon: FigmaIcon(FigmaIcons.kasir, size: 20), label: 'Kasir'),
+            NavigationDestination(icon: FigmaIcon(FigmaIcons.dashboard, size: 20), selectedIcon: FigmaIcon(FigmaIcons.dashboard, size: 20), label: 'Dashboard'),
+            NavigationDestination(icon: FigmaIcon(FigmaIcons.barang, size: 20), selectedIcon: FigmaIcon(FigmaIcons.barang, size: 20), label: 'Barang'),
+            NavigationDestination(icon: FigmaIcon(FigmaIcons.penjualan, size: 20), selectedIcon: FigmaIcon(FigmaIcons.penjualan, size: 20), label: 'Penjualan'),
+            NavigationDestination(icon: FigmaIcon(FigmaIcons.menu, size: 20), label: 'Menu'),
           ],
         ),
       );
@@ -270,21 +271,21 @@ class _MainShellState extends State<MainShell> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     children: [
                       _SideSectionLabel('MENU UTAMA'),
-                      _SideItem('Kasir', Icons.point_of_sale_outlined, _route == 'kasir', () => _go('kasir')),
-                      _SideItem('Dashboard', Icons.grid_view_rounded, _route == 'dashboard', () => _go('dashboard')),
-                      _SideItem('Barang', Icons.inventory_2_outlined, _route == 'barang', () => _go('barang')),
-                      _SideItem('Kategori', Icons.category_outlined, _route == 'kategori', () => _go('kategori')),
-                      _SideItem('Penjualan', Icons.receipt_long_outlined, _route == 'penjualan', () => _go('penjualan')),
+                      _SideItem('Kasir', FigmaIcons.kasir, _route == 'kasir', () => _go('kasir')),
+                      _SideItem('Dashboard', FigmaIcons.dashboard, _route == 'dashboard', () => _go('dashboard')),
+                      _SideItem('Barang', FigmaIcons.barang, _route == 'barang', () => _go('barang')),
+                      _SideItem('Kategori', FigmaIcons.kategori, _route == 'kategori', () => _go('kategori')),
+                      _SideItem('Penjualan', FigmaIcons.penjualan, _route == 'penjualan', () => _go('penjualan')),
                       if (store.isOwner)
-                        _SideItem('Laporan', Icons.bar_chart_rounded, _route == 'laporan', () => _go('laporan')),
+                        _SideItem('Laporan', FigmaIcons.laporan, _route == 'laporan', () => _go('laporan')),
                       const SizedBox(height: 14),
                       _SideSectionLabel('ADMIN'),
                       if (store.isOwner) ...[
-                        _SideItem('Pegawai', Icons.group_outlined, _route == 'pegawai', () => _go('pegawai')),
-                        _SideItem('Info Warung', Icons.storefront_outlined, _route == 'info', () => _go('info')),
+                        _SideItem('Pegawai', FigmaIcons.pegawai, _route == 'pegawai', () => _go('pegawai')),
+                        _SideItem('Info Warung', FigmaIcons.warung, _route == 'info', () => _go('info')),
                       ],
-                      _SideItem('Tema & Warna', Icons.palette_outlined, _route == 'tema', () => _go('tema')),
-                      _SideItem('Profile', Icons.person_outline_rounded, _route == 'profil', () => _go('profil')),
+                      _SideItem('Tema & Warna', FigmaIcons.palette, _route == 'tema', () => _go('tema')),
+                      _SideItem('Profile', FigmaIcons.person, _route == 'profil', () => _go('profil')),
                     ],
                   ),
                 ),
@@ -311,7 +312,7 @@ class _MainShellState extends State<MainShell> {
                       ),
                       IconButton(
                         onPressed: widget.onLogout,
-                        icon: Icon(Icons.logout_rounded, size: 18, color: context.textMuted),
+                        icon: FigmaIcon(FigmaIcons.logout, size: 18, color: context.textMuted),
                         tooltip: 'Keluar',
                       ),
                     ],
@@ -345,7 +346,7 @@ class _SideSectionLabel extends StatelessWidget {
 
 class _SideItem extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final FigmaIconData icon;
   final bool selected;
   final VoidCallback onTap;
   const _SideItem(this.label, this.icon, this.selected, this.onTap);
@@ -365,7 +366,7 @@ class _SideItem extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, size: 19, color: selected ? Colors.white : context.textMain),
+              FigmaIcon(icon, size: 19, color: selected ? Colors.white : context.textMain),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

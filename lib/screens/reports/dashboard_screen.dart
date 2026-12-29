@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/models/cart_item.dart';
@@ -128,7 +129,7 @@ class DashboardScreen extends StatelessWidget {
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.primaryColor),
                         ),
                         const SizedBox(width: 4),
-                        Icon(Icons.arrow_forward_rounded, size: 15, color: context.primaryColor),
+                        FigmaIcon(FigmaIcons.arrowForward, size: 15, color: context.primaryColor),
                       ],
                     ),
                   ),
@@ -207,7 +208,7 @@ class DashboardScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                 ),
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const FigmaIcon(FigmaIcons.add, size: 18),
                 label: const Text('Buka Kasir'),
               ),
           ],
@@ -222,7 +223,7 @@ class DashboardScreen extends StatelessWidget {
               _KpiCard(
                 title: 'Pendapatan Hari Ini',
                 value: Formatters.rupiah(todayOmzet),
-                icon: Icons.payments_outlined,
+                icon: FigmaIcons.cash,
                 iconColor: context.primaryColor,
                 iconBg: context.primaryColor.withValues(alpha: 0.10),
                 accent: context.primaryColor,
@@ -236,7 +237,7 @@ class DashboardScreen extends StatelessWidget {
               _KpiCard(
                 title: 'Pendapatan Bulan Ini',
                 value: Formatters.rupiah(monthOmzet > 0 ? monthOmzet : totalOmzet),
-                icon: Icons.account_balance_wallet_outlined,
+                icon: FigmaIcons.wallet,
                 iconColor: context.primaryColor,
                 iconBg: context.primaryColor.withValues(alpha: 0.10),
                 accent: context.textMain,
@@ -246,7 +247,7 @@ class DashboardScreen extends StatelessWidget {
               _KpiCard(
                 title: 'Transaksi Hari Ini',
                 value: '${todayTxs.length}',
-                icon: Icons.receipt_long_outlined,
+                icon: FigmaIcons.penjualan,
                 iconColor: context.primaryColor,
                 iconBg: context.primaryColor.withValues(alpha: 0.10),
                 accent: context.textMain,
@@ -256,7 +257,7 @@ class DashboardScreen extends StatelessWidget {
               _KpiCard(
                 title: 'Stok Hampir Habis',
                 value: '${store.criticalProducts.length} barang',
-                icon: Icons.warning_amber_rounded,
+                icon: FigmaIcons.warning,
                 iconColor: AppColors.red,
                 iconBg: AppColors.redSoft,
                 accent: AppColors.red,
@@ -399,7 +400,7 @@ class _MobileKasirDashboard extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: onOpenCashier,
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy),
-            icon: const Icon(Icons.point_of_sale_rounded, size: 18),
+            icon: const FigmaIcon(FigmaIcons.kasir, size: 18),
             label: const Text('Buka Kasir Sekarang'),
           ),
         const SizedBox(height: 16),
@@ -434,7 +435,7 @@ class _ShiftMetric extends StatelessWidget {
 class _KpiCard extends StatelessWidget {
   final String title;
   final String value;
-  final IconData icon;
+  final FigmaIconData icon;
   final Color iconColor;
   final Color iconBg;
   final Color accent;
@@ -492,7 +493,7 @@ class _KpiCard extends StatelessWidget {
                     color: iconBg,
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Icon(icon, size: 16, color: iconColor),
+                  child: Center(child: FigmaIcon(icon, size: 16, color: iconColor)),
                 ),
               ],
             ),

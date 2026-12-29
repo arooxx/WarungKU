@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/pdf_exporter.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
 import '../../data/models/cart_item.dart';
@@ -86,7 +87,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
             child: Column(
               children: [
-                Icon(Icons.receipt_long_outlined, size: 40, color: context.textMuted),
+                FigmaIcon(FigmaIcons.penjualan, size: 40, color: context.textMuted),
                 const SizedBox(height: 8),
                 Text('Belum ada transaksi pada filter ini', style: TextStyle(fontWeight: FontWeight.w700, color: context.textMain)),
               ],
@@ -206,7 +207,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               onPressed: _exporting ? null : () => _exportPdf(context),
               icon: _exporting
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  : const FigmaIcon(FigmaIcons.pdf, size: 18),
               label: Text(_exporting ? 'Membuat PDF...' : 'Export PDF'),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../data/models/user_employee.dart';
 
@@ -203,7 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextField(
                           controller: _userCtrl,
                           decoration: const InputDecoration(
-                            prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                            prefixIcon: Center(widthFactor: 1, child: FigmaIcon(FigmaIcons.person, size: 19)),
                             hintText: 'Masukkan username',
                           ),
                         ),
@@ -214,13 +215,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _passCtrl,
                           obscureText: _obscure,
                           decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+                            prefixIcon: const Center(widthFactor: 1, child: FigmaIcon(FigmaIcons.lock, size: 19)),
                             hintText: 'Masukkan password',
                             suffixIcon: IconButton(
                               onPressed: () => setState(() => _obscure = !_obscure),
-                              icon: Icon(
-                                _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                size: 20,
+                              icon: FigmaIcon(
+                                _obscure ? FigmaIcons.eye : FigmaIcons.eyeOff,
+                                size: 19,
                               ),
                             ),
                           ),
@@ -234,8 +235,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 borderRadius: BorderRadius.circular(6),
                                 child: Row(
                                   children: [
-                                    Icon(
-                                      _rememberMe ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                                    FigmaIcon(
+                                      _rememberMe ? FigmaIcons.checkCircle : FigmaIcons.circleUnchecked,
                                       size: 18,
                                       color: _rememberMe ? context.primaryColor : context.textMuted,
                                     ),
@@ -270,7 +271,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 18),
                         ElevatedButton.icon(
                           onPressed: _submit,
-                          icon: const Icon(Icons.login_rounded, size: 18),
+                          icon: const FigmaIcon(FigmaIcons.login, size: 18),
                           label: const Text('Masuk'),
                         ),
                         const SizedBox(height: 18),

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../../data/models/product.dart';
+import 'figma_icon.dart';
 
 /// Displays a product photo from [imageBase64], [Product.imageAsset], or a clean fallback icon.
 class ProductImageBox extends StatelessWidget {
@@ -79,7 +80,7 @@ class ProductImageBox extends StatelessWidget {
       height: height,
       color: context.inputBg,
       alignment: Alignment.center,
-      child: Icon(Icons.inventory_2_outlined, size: iconSize, color: context.textMuted),
+      child: FigmaIcon(FigmaIcons.barang, size: iconSize, color: context.textMuted),
     );
   }
 }

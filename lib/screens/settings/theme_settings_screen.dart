@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
 
@@ -94,7 +95,7 @@ class ThemeSettingsScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _ModeBtn(
-                        icon: Icons.wb_sunny_outlined,
+                        icon: FigmaIcons.sun,
                         label: 'Terang',
                         selected: !store.isDark,
                         onTap: () => store.setDarkMode(false),
@@ -102,7 +103,7 @@ class ThemeSettingsScreen extends StatelessWidget {
                     ),
                     Expanded(
                       child: _ModeBtn(
-                        icon: Icons.nightlight_round_outlined,
+                        icon: FigmaIcons.moon,
                         label: 'Gelap',
                         selected: store.isDark,
                         onTap: () => store.setDarkMode(true),
@@ -315,7 +316,7 @@ class ThemeSettingsScreen extends StatelessWidget {
 }
 
 class _ModeBtn extends StatelessWidget {
-  final IconData icon;
+  final FigmaIconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -334,7 +335,7 @@ class _ModeBtn extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 17, color: selected ? Colors.white : context.textMuted),
+            FigmaIcon(icon, size: 17, color: selected ? Colors.white : context.textMuted),
             const SizedBox(width: 6),
             Text(
               label,

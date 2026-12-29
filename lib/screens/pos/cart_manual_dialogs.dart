@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../data/models/cart_item.dart';
 import '../../data/models/product.dart';
@@ -101,7 +102,7 @@ Future<void> showAddManualCartDialog(BuildContext context) async {
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const FigmaIcon(FigmaIcons.close, size: 20),
                       ),
                     ],
                   ),

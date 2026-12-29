@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../data/models/product.dart';
@@ -209,7 +210,7 @@ class _ScanScreenState extends State<ScanScreen> {
                         'Barcode: ${p.barcode.isEmpty ? "-" : p.barcode} · Stok: ${p.stockSummary}',
                         style: TextStyle(fontSize: 12, color: context.textMuted),
                       ),
-                      trailing: Icon(Icons.add_box_outlined, color: context.primaryColor),
+                      trailing: FigmaIcon(FigmaIcons.addBox, size: 20, color: context.primaryColor),
                       onTap: () {
                         Navigator.pop(ctx);
                         if (attachToBarcode != null && attachToBarcode.isNotEmpty) {
@@ -291,7 +292,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.camera_alt_outlined, color: Colors.white54, size: 38),
+                    FigmaIcon(FigmaIcons.kamera, color: Colors.white54, size: 38),
                     SizedBox(height: 12),
                     Text(
                       'Menghubungkan kamera...',
@@ -309,7 +310,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.videocam_off_outlined, color: Colors.white54, size: 46),
+                      const FigmaIcon(FigmaIcons.videoOff, color: Colors.white54, size: 46),
                       const SizedBox(height: 12),
                       const Text(
                         'Kamera belum aktif atau izin kamera ditolak',
@@ -330,7 +331,7 @@ class _ScanScreenState extends State<ScanScreen> {
                         children: [
                           ElevatedButton.icon(
                             onPressed: () => _scannerController.start(),
-                            icon: const Icon(Icons.refresh_rounded, size: 17),
+                            icon: const FigmaIcon(FigmaIcons.refresh, size: 17),
                             label: const Text('Aktifkan Kamera'),
                           ),
                           OutlinedButton.icon(
@@ -340,7 +341,7 @@ class _ScanScreenState extends State<ScanScreen> {
                               backgroundColor: Colors.white10,
                               side: const BorderSide(color: Colors.white24),
                             ),
-                            icon: const Icon(Icons.keyboard_outlined, size: 17),
+                            icon: const FigmaIcon(FigmaIcons.keyboard, size: 17),
                             label: const Text('Input Barcode'),
                           ),
                         ],
@@ -368,7 +369,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   child: Row(
                     children: [
                       _BezelCircleBtn(
-                        icon: Icons.arrow_back_rounded,
+                        icon: FigmaIcons.arrowBack,
                         onTap: () => Navigator.pop(context),
                       ),
                       Expanded(
@@ -411,7 +412,7 @@ class _ScanScreenState extends State<ScanScreen> {
                         builder: (_, state, _) {
                           final isFlashOn = state.torchState == TorchState.on || _torchOn;
                           return _BezelCircleBtn(
-                            icon: isFlashOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                            icon: isFlashOn ? FigmaIcons.flash : FigmaIcons.flashOff,
                             active: isFlashOn,
                             onTap: _toggleFlash,
                           );
@@ -463,21 +464,21 @@ class _ScanScreenState extends State<ScanScreen> {
                       children: [
                         Expanded(
                           child: _BottomCamBtn(
-                            icon: Icons.photo_library_outlined,
+                            icon: FigmaIcons.galeri,
                             label: 'Galeri',
                             onTap: _scanFromGallery,
                           ),
                         ),
                         Expanded(
                           child: _BottomCamBtn(
-                            icon: Icons.keyboard_outlined,
+                            icon: FigmaIcons.keyboard,
                             label: 'Input Kode',
                             onTap: _showManualBarcodeDialog,
                           ),
                         ),
                         Expanded(
                           child: _BottomCamBtn(
-                            icon: Icons.inventory_2_outlined,
+                            icon: FigmaIcons.barang,
                             label: 'Pilih Barang',
                             onTap: () => _showProductOrManualPicker(),
                           ),
@@ -528,7 +529,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.check_rounded, size: 14, color: AppColors.greenDark),
+                                FigmaIcon(FigmaIcons.check, size: 14, color: AppColors.greenDark),
                                 SizedBox(width: 4),
                                 Text(
                                   'Barcode Terdeteksi',
@@ -616,7 +617,7 @@ class _ScanScreenState extends State<ScanScreen> {
                               ),
                             ),
                             _SheetStepBtn(
-                              icon: Icons.remove_rounded,
+                              icon: FigmaIcons.remove,
                               filled: false,
                               onTap: () => _setQty(_qty - 1),
                             ),
@@ -642,7 +643,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             ),
                             const SizedBox(width: 8),
                             _SheetStepBtn(
-                              icon: Icons.add_rounded,
+                              icon: FigmaIcons.add,
                               filled: true,
                               onTap: () => _setQty(_qty + 1),
                             ),
@@ -671,7 +672,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             flex: 2,
                             child: ElevatedButton.icon(
                               onPressed: _submitAddStock,
-                              icon: const Icon(Icons.add_box_outlined, size: 18),
+                              icon: const FigmaIcon(FigmaIcons.addBox, size: 18),
                               label: const Text('Tambahkan Stok'),
                             ),
                           ),
@@ -835,7 +836,7 @@ class _ReticlePainter extends CustomPainter {
 }
 
 class _BezelCircleBtn extends StatelessWidget {
-  final IconData icon;
+  final FigmaIconData icon;
   final bool active;
   final VoidCallback onTap;
   const _BezelCircleBtn({required this.icon, required this.onTap, this.active = false});
@@ -852,14 +853,14 @@ class _BezelCircleBtn extends StatelessWidget {
           color: active ? context.primaryColor : Colors.white.withValues(alpha: 0.14),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: Center(child: FigmaIcon(icon, color: Colors.white, size: 20)),
       ),
     );
   }
 }
 
 class _BottomCamBtn extends StatelessWidget {
-  final IconData icon;
+  final FigmaIconData icon;
   final String label;
   final VoidCallback onTap;
   const _BottomCamBtn({required this.icon, required this.label, required this.onTap});
@@ -878,7 +879,7 @@ class _BottomCamBtn extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), shape: BoxShape.circle),
-              child: Icon(icon, color: Colors.white, size: 21),
+              child: Center(child: FigmaIcon(icon, color: Colors.white, size: 21)),
             ),
             const SizedBox(height: 5),
             Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w500)),
@@ -890,7 +891,7 @@ class _BottomCamBtn extends StatelessWidget {
 }
 
 class _SheetStepBtn extends StatelessWidget {
-  final IconData icon;
+  final FigmaIconData icon;
   final bool filled;
   final VoidCallback onTap;
   const _SheetStepBtn({required this.icon, required this.filled, required this.onTap});
@@ -908,7 +909,7 @@ class _SheetStepBtn extends StatelessWidget {
           shape: BoxShape.circle,
           border: filled ? null : Border.all(color: context.outlineCol),
         ),
-        child: Icon(icon, size: 18, color: filled ? Colors.white : context.textMain),
+        child: Center(child: FigmaIcon(icon, size: 18, color: filled ? Colors.white : context.textMain)),
       ),
     );
   }

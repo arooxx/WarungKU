@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/pdf_exporter.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/product_image.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/warung_widgets.dart';
@@ -52,7 +53,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
         actions: [
           TextButton.icon(
             onPressed: () => showAddManualCartDialog(context),
-            icon: const Icon(Icons.edit_note_rounded, size: 18),
+            icon: const FigmaIcon(FigmaIcons.editNote, size: 18),
             label: const Text('+ Manual'),
           ),
           if (!isEmpty)
@@ -72,7 +73,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.shopping_cart_outlined, size: 48, color: context.textMuted),
+                    FigmaIcon(FigmaIcons.shoppingCart, size: 48, color: context.textMuted),
                     const SizedBox(height: 12),
                     Text('Keranjang masih kosong', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.textMain)),
                     const SizedBox(height: 6),
@@ -135,7 +136,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
                               ),
                               const SizedBox(width: 6),
                               _CheckoutQtyBtn(
-                                icon: c.quantity == 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
+                                icon: c.quantity == 1 ? FigmaIcons.delete : FigmaIcons.remove,
                                 danger: c.quantity == 1,
                                 onTap: () => store.updateCartQty(c.key, -1),
                               ),
@@ -158,7 +159,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
                                 ),
                               ),
                               _CheckoutQtyBtn(
-                                icon: Icons.add_rounded,
+                                icon: FigmaIcons.add,
                                 filled: true,
                                 onTap: () {
                                   final ok = store.updateCartQty(c.key, 1);
@@ -239,7 +240,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
                           Expanded(
                             child: _PayMethodCard(
                               title: 'Cash',
-                              icon: Icons.payments_outlined,
+                              icon: FigmaIcons.cash,
                               selected: store.checkoutMethod == PaymentMethod.cash,
                               onTap: () => store.setCheckoutMethod(PaymentMethod.cash),
                             ),
@@ -248,7 +249,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
                           Expanded(
                             child: _PayMethodCard(
                               title: 'QRIS',
-                              icon: Icons.qr_code_2_rounded,
+                              icon: FigmaIcons.qris,
                               selected: store.checkoutMethod == PaymentMethod.qris && !store.isOffline,
                               onTap: store.isOffline ? null : () => store.setCheckoutMethod(PaymentMethod.qris),
                             ),
@@ -330,7 +331,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
                                   color: context.primaryColor,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Icon(Icons.qr_code_2_rounded, color: Colors.white, size: 24),
+                                child: const Center(child: FigmaIcon(FigmaIcons.qris, color: Colors.white, size: 24)),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -398,7 +399,7 @@ class _MobileCheckoutScreenState extends State<MobileCheckoutScreen> {
 }
 
 class _CheckoutQtyBtn extends StatelessWidget {
-  final IconData icon;
+  final FigmaIconData icon;
   final bool filled;
   final bool danger;
   final VoidCallback onTap;
@@ -429,7 +430,7 @@ class _CheckoutQtyBtn extends StatelessWidget {
           shape: BoxShape.circle,
           border: filled || danger ? null : Border.all(color: context.outlineCol),
         ),
-        child: Icon(icon, size: 16, color: fg),
+        child: Center(child: FigmaIcon(icon, size: 16, color: fg)),
       ),
     );
   }
@@ -575,7 +576,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                   const SizedBox(height: 10),
                   TextButton.icon(
                     onPressed: () => setState(() => _secondsLeft = 299),
-                    icon: const Icon(Icons.refresh_rounded, size: 17),
+                    icon: const FigmaIcon(FigmaIcons.refresh, size: 17),
                     label: const Text('Perpanjang QRIS'),
                   ),
                 ],
@@ -762,7 +763,7 @@ class ReceiptScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.share_outlined, size: 16),
+                            FigmaIcon(FigmaIcons.bagikan, size: 16),
                             SizedBox(width: 4),
                             Text('Bagikan', style: TextStyle(fontSize: 12.5)),
                           ],
@@ -790,7 +791,7 @@ class ReceiptScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.print_outlined, size: 16),
+                            FigmaIcon(FigmaIcons.cetak, size: 16),
                             SizedBox(width: 4),
                             Text('Cetak', style: TextStyle(fontSize: 12.5)),
                           ],
@@ -809,7 +810,7 @@ class ReceiptScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.add_rounded, size: 17),
+                            FigmaIcon(FigmaIcons.add, size: 17),
                             SizedBox(width: 4),
                             Text('Transaksi Baru', style: TextStyle(fontSize: 12.5)),
                           ],
@@ -870,7 +871,7 @@ class _RRow extends StatelessWidget {
 
 class _PayMethodCard extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final FigmaIconData icon;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -896,7 +897,7 @@ class _PayMethodCard extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: selected ? context.primaryColor : context.textMuted),
+            FigmaIcon(icon, size: 18, color: selected ? context.primaryColor : context.textMuted),
             const SizedBox(width: 8),
             Text(
               title,

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/figma_icon.dart';
 import '../../core/widgets/store_scope.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/models/user_employee.dart';
@@ -275,7 +276,7 @@ class EmployeesScreen extends StatelessWidget {
             ),
             ElevatedButton.icon(
               onPressed: () => _showAddEmployeeDialog(context),
-              icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+              icon: const FigmaIcon(FigmaIcons.personAdd, size: 18),
               label: const Text('Tambah Kasir'),
             ),
           ],
@@ -348,7 +349,7 @@ class EmployeesScreen extends StatelessWidget {
                               minimumSize: const Size(0, 40),
                               padding: const EdgeInsets.symmetric(horizontal: 12),
                             ),
-                            icon: const Icon(Icons.visibility_outlined, size: 16),
+                            icon: const FigmaIcon(FigmaIcons.eye, size: 16),
                             label: const Text('Detail'),
                           ),
                           const SizedBox(width: 8),
@@ -694,7 +695,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               shape: BoxShape.circle,
                               border: Border.all(color: context.cardBg, width: 2),
                             ),
-                            child: const Icon(Icons.camera_alt_rounded, size: 13, color: Colors.white),
+                            child: const Center(child: FigmaIcon(FigmaIcons.kamera, size: 13, color: Colors.white)),
                           ),
                         ),
                       ),
@@ -721,7 +722,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              icon: const Icon(Icons.photo_camera_outlined, size: 15),
+                              icon: const FigmaIcon(FigmaIcons.kamera, size: 15),
                               label: const Text('Ganti Foto Profil', style: TextStyle(fontSize: 12)),
                             ),
                             if (hasAvatar)
@@ -753,7 +754,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _confirmLogout,
                       style: OutlinedButton.styleFrom(foregroundColor: AppColors.red),
-                      icon: const Icon(Icons.logout_rounded, size: 18),
+                      icon: const FigmaIcon(FigmaIcons.logout, size: 18),
                       label: const Text('Keluar'),
                     ),
                   ),
@@ -796,13 +797,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.lock_reset_rounded, color: context.primaryColor, size: 20),
+                  FigmaIcon(FigmaIcons.lockReset, color: context.primaryColor, size: 20),
                   const SizedBox(width: 8),
                   Text('Ganti Password', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.textMain)),
                   const Spacer(),
                   IconButton(
                     onPressed: () => setState(() => _obscurePass = !_obscurePass),
-                    icon: Icon(_obscurePass ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 19),
+                    icon: FigmaIcon(_obscurePass ? FigmaIcons.eye : FigmaIcons.eyeOff, size: 19),
                     tooltip: _obscurePass ? 'Tampilkan password' : 'Sembunyikan password',
                   ),
                 ],
@@ -828,7 +829,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 14),
               ElevatedButton.icon(
                 onPressed: _changePassword,
-                icon: const Icon(Icons.key_rounded, size: 18),
+                icon: const FigmaIcon(FigmaIcons.key, size: 18),
                 label: const Text('Perbarui Password'),
               ),
             ],
@@ -873,46 +874,46 @@ class MobileMoreMenuScreen extends StatelessWidget {
         Text('Operasional & pengaturan ${store.storeInfo.name}', style: TextStyle(fontSize: 12.5, color: context.textMuted)),
         const SizedBox(height: 14),
         _MenuTile(
-          icon: Icons.category_outlined,
+          icon: FigmaIcons.kategori,
           title: 'Kategori Barang',
           subtitle: '${store.categories.length} kategori produk',
           onTap: () => onSelectRoute('kategori'),
         ),
         if (store.isOwner) ...[
           _MenuTile(
-            icon: Icons.bar_chart_rounded,
+            icon: FigmaIcons.laporan,
             title: 'Laporan Penjualan & Laba',
             subtitle: 'Rekap omzet, HPP, dan stok',
             onTap: () => onSelectRoute('laporan'),
           ),
           _MenuTile(
-            icon: Icons.group_outlined,
+            icon: FigmaIcons.pegawai,
             title: 'Manajemen Pegawai',
             subtitle: '${store.employees.length} akun terdaftar',
             onTap: () => onSelectRoute('pegawai'),
           ),
           _MenuTile(
-            icon: Icons.storefront_outlined,
+            icon: FigmaIcons.warung,
             title: 'Info Warung',
             subtitle: store.storeInfo.name,
             onTap: () => onSelectRoute('info'),
           ),
         ],
         _MenuTile(
-          icon: Icons.palette_outlined,
+          icon: FigmaIcons.palette,
           title: 'Tema & Warna',
           subtitle: store.isDark ? 'Mode Gelap aktif' : 'Mode Terang aktif',
           onTap: () => onSelectRoute('tema'),
         ),
         _MenuTile(
-          icon: Icons.person_outline_rounded,
+          icon: FigmaIcons.person,
           title: 'Profil Pengguna',
           subtitle: '${store.currentUserName} (@${store.currentUsername})',
           onTap: () => onSelectRoute('profil'),
         ),
         const SizedBox(height: 6),
         _MenuTile(
-          icon: Icons.logout_rounded,
+          icon: FigmaIcons.logout,
           title: 'Keluar dari Akun',
           subtitle: 'Ganti akun Pemilik atau Kasir',
           isDanger: true,
@@ -924,7 +925,7 @@ class MobileMoreMenuScreen extends StatelessWidget {
 }
 
 class _MenuTile extends StatelessWidget {
-  final IconData icon;
+  final FigmaIconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -961,7 +962,7 @@ class _MenuTile extends StatelessWidget {
                   color: accent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(icon, color: accent),
+                child: Center(child: FigmaIcon(icon, color: accent)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -973,7 +974,7 @@ class _MenuTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: context.textMuted),
+              FigmaIcon(FigmaIcons.chevronRight, size: 18, color: context.textMuted),
             ],
           ),
         ),
