@@ -576,6 +576,12 @@ class FigmaIcons {
       FigmaSvgLayer.stroke('M7 10L12 15L17 10M12 15V3'),
     ],
   );
+
+  static const FigmaIconData chevronDown = FigmaIconData(
+    layers: [
+      FigmaSvgLayer.stroke('M6 9L12 15L18 9'),
+    ],
+  );
 }
 
 /// Renders a crisp vector icon from [FigmaIcons] inheriting [IconTheme] color & size.

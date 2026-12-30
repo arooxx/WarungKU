@@ -1,3 +1,3 @@
-Future<bool> triggerApkDownloadImpl(String url) async {
+Future<bool> triggerApkDownloadImpl(String url, String fileName) async {
   return false;
 }

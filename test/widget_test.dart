@@ -240,8 +240,16 @@ void main() {
     expect(find.text('Metode Pembayaran Hari Ini'), findsOneWidget);
     expect(find.text('Transaksi Terbaru'), findsOneWidget);
     expect(find.text('Stok Kritis'), findsOneWidget);
-    expect(find.text('Install APK'), findsOneWidget);
+    expect(find.text('Install APK · v1.0.0'), findsOneWidget);
     expect(find.text('Buka Kasir'), findsOneWidget);
+
+    // Open Install APK dropdown -> displays App Info & Version -> tap version to install/download
+    await tester.tap(find.text('Install APK · v1.0.0'));
+    await tester.pumpAndSettle();
+    expect(find.text('Info Aplikasi · WarungKU POS'), findsOneWidget);
+    expect(find.text('Versi v1.0.0 (Build 1)'), findsOneWidget);
+    await tester.tap(find.text('Versi v1.0.0 (Build 1)'));
+    await tester.pumpAndSettle();
 
     // Laporan includes Export PDF
     await tester.tap(find.text('Laporan'));

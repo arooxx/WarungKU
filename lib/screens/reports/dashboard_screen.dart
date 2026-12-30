@@ -427,35 +427,222 @@ class _MobileKasirDashboard extends StatelessWidget {
   }
 }
 
-class _InstallApkButton extends StatelessWidget {
+class _InstallApkButton extends StatefulWidget {
   final bool compact;
   const _InstallApkButton({this.compact = false});
 
   @override
+  State<_InstallApkButton> createState() => _InstallApkButtonState();
+}
+
+class _InstallApkButtonState extends State<_InstallApkButton> {
+  bool _isOpen = false;
+  AppReleaseInfo _selected = kWarungKuReleases.first;
+
+  Future<void> _downloadRelease(AppReleaseInfo rel) async {
+    setState(() {
+      _isOpen = false;
+      _selected = rel;
+    });
+    final started = await triggerApkInstallDownload(
+      url: rel.downloadUrl,
+      fileName: rel.fileName,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          started
+              ? 'Mengunduh ${rel.fileName} (${rel.version}) — buka file setelah selesai untuk install di Android.'
+              : 'Info Aplikasi: WarungKU POS ${rel.version} (${rel.buildLabel}) · Unduh APK via web di $kWarungKuApkDownloadUrl',
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: () async {
-        final started = await triggerApkInstallDownload();
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              started
-                  ? 'Mengunduh WarungKU-POS.apk — buka file APK setelah selesai untuk install di Android.'
-                  : 'Aplikasi Android terpasang. File APK web tersedia di $kWarungKuApkDownloadUrl',
+    final compact = widget.compact;
+    final height = compact ? 36.0 : 42.0;
+
+    return Theme(
+      data: Theme.of(context).copyWith(
+        popupMenuTheme: PopupMenuThemeData(
+          color: context.cardBg,
+          surfaceTintColor: Colors.transparent,
+        ),
+      ),
+      child: PopupMenuButton<AppReleaseInfo>(
+        tooltip: 'Info Aplikasi & Install APK',
+        offset: Offset(0, height + 6),
+        elevation: 6,
+        padding: EdgeInsets.zero,
+        color: context.cardBg,
+        constraints: const BoxConstraints(minWidth: 270, maxWidth: 310),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: context.outlineCol),
+        ),
+        onOpened: () => setState(() => _isOpen = true),
+        onCanceled: () => setState(() => _isOpen = false),
+        onSelected: _downloadRelease,
+        itemBuilder: (ctx) => <PopupMenuEntry<AppReleaseInfo>>[
+          PopupMenuItem<AppReleaseInfo>(
+            enabled: false,
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    FigmaIcon(FigmaIcons.info, size: 15, color: context.primaryColor),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Info Aplikasi · WarungKU POS',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: context.textMain,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Versi saat ini: $kWarungKuAppVersion ($kWarungKuBuildLabel)',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: context.textMain),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  'Klik versi di bawah untuk mengunduh & install APK:',
+                  style: TextStyle(fontSize: 11, color: context.textMuted),
+                ),
+              ],
             ),
           ),
-        );
-      },
-      style: OutlinedButton.styleFrom(
-        minimumSize: Size(0, compact ? 36 : 42),
-        padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 13, vertical: compact ? 7 : 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-      ),
-      icon: FigmaIcon(FigmaIcons.download, size: compact ? 15 : 17),
-      label: Text(
-        'Install APK',
-        style: TextStyle(fontSize: compact ? 12 : 13),
+          const PopupMenuDivider(height: 1),
+          ...kWarungKuReleases.map((rel) {
+            final isSelected = rel.version == _selected.version;
+            return PopupMenuItem<AppReleaseInfo>(
+              value: rel,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? context.primaryColor.withValues(alpha: 0.14)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                'Versi ${rel.version} (${rel.buildLabel})',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.textMain,
+                                ),
+                              ),
+                              if (rel.isLatest)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.greenSoft,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text(
+                                    'Terbaru',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.greenDark,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${rel.releaseDate} · ${rel.fileSize}',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.textMuted),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            rel.notes,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 10.5, color: context.textMuted, height: 1.3),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: FigmaIcon(
+                        isSelected ? FigmaIcons.check : FigmaIcons.download,
+                        size: 16,
+                        color: isSelected ? context.primaryColor : context.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+        child: Container(
+          height: height,
+          padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 13),
+          decoration: BoxDecoration(
+            color: context.cardBg,
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+              color: _isOpen ? context.primaryColor : context.outlineCol,
+              width: _isOpen ? 1.6 : 1.0,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FigmaIcon(
+                FigmaIcons.download,
+                size: compact ? 15 : 17,
+                color: _isOpen ? context.primaryColor : context.textMain,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                compact ? 'Install ${_selected.version}' : 'Install APK · ${_selected.version}',
+                style: TextStyle(
+                  fontSize: compact ? 12 : 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.textMain,
+                ),
+              ),
+              const SizedBox(width: 6),
+              FigmaIcon(
+                FigmaIcons.chevronDown,
+                size: compact ? 14 : 16,
+                color: _isOpen ? context.primaryColor : context.textMuted,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
