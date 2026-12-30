@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:warungku_pos/core/theme/app_colors.dart';
 import 'package:warungku_pos/core/utils/formatters.dart';
 import 'package:warungku_pos/core/utils/pdf_exporter.dart';
 import 'package:warungku_pos/core/widgets/figma_icon.dart';
 import 'package:warungku_pos/core/widgets/product_image.dart';
 import 'package:warungku_pos/core/widgets/store_scope.dart';
+import 'package:warungku_pos/core/widgets/warung_widgets.dart';
 import 'package:warungku_pos/data/models/cart_item.dart';
 import 'package:warungku_pos/data/models/product.dart';
 import 'package:warungku_pos/data/models/user_employee.dart';
@@ -201,13 +203,19 @@ void main() {
     expect(find.text('QRIS Dinamis di Layar HP'), findsOneWidget);
 
     await tester.tap(find.textContaining('Tampilkan QRIS'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Menunggu pembayaran masuk...'), findsOneWidget);
     expect(find.text('Konfirmasi Lunas'), findsOneWidget);
+    final qrisBadge = tester.widget<SignatureStatusBadge>(find.byType(SignatureStatusBadge));
+    expect(qrisBadge.isSuccess, isFalse);
+    expect(qrisBadge.color, AppColors.amber);
 
     await tester.tap(find.text('Konfirmasi Lunas'));
     await tester.pumpAndSettle();
     expect(find.text('Pembayaran Berhasil'), findsOneWidget);
+    final receiptBadge = tester.widget<SignatureStatusBadge>(find.byType(SignatureStatusBadge));
+    expect(receiptBadge.isSuccess, isTrue);
     expect(find.text('Bagikan'), findsOneWidget);
 
     await tester.tap(find.text('Transaksi Baru'));
